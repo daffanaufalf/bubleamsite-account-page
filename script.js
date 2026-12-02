@@ -16,6 +16,7 @@ const defaults = {
   textColor: "#ffffff",
   nameGlow: false,
   textGlow: false,
+  badge: "", // "" = none, otherwise an image path from assets/
   gifs: [] // { src, x, y, w } — all in % of the chat box (x/y = top-left, w = width)
 };
 
@@ -47,6 +48,12 @@ function render(state) {
   chatText.style.color = state.textColor;
   chatText.style.textShadow = glow(state.textColor, state.textGlow);
 
+  const badge = $("chatBadge");
+  badge.hidden = !state.badge;
+  if (state.badge) badge.src = state.badge;
+  document.querySelectorAll(".badge-opt").forEach((b) =>
+    b.classList.toggle("selected", b.dataset.badge === (state.badge || "")));
+
   gifLayer.replaceChildren();
   state.gifs.forEach((g, i) => {
     const el = document.createElement("div");
@@ -62,6 +69,7 @@ function render(state) {
     gifLayer.appendChild(el);
   });
   chat.classList.toggle("is-editing", editing);
+  $("btnRemoveGif").hidden = !state.gifs.length; // only show when a GIF exists
 }
 
 function setEditing(on) {
@@ -79,6 +87,12 @@ function setEditing(on) {
 }
 
 $("inNameGlow").addEventListener("change", (e) => { draft.nameGlow = e.target.checked; render(draft); });
+document.querySelector(".badges").addEventListener("click", (e) => {
+  const opt = e.target.closest(".badge-opt");
+  if (!opt || !draft) return;
+  draft.badge = opt.dataset.badge;
+  render(draft);
+});
 $("inTextGlow").addEventListener("change", (e) => { draft.textGlow = e.target.checked; render(draft); });
 
 // Colors (live) — picker and hex field stay in sync
@@ -113,6 +127,12 @@ Object.keys(colorKey).forEach((id) => {
   hex.addEventListener("keydown", (e) => { if (e.key === "Enter") hex.blur(); });
 });
 editor.addEventListener("submit", (e) => e.preventDefault());
+
+$("btnRemoveGif").addEventListener("click", () => {
+  if (!draft) return;
+  draft.gifs = [];
+  render(draft);
+});
 
 // GIF upload — max 800KB, inserted at its original (natural) pixel size
 const MAX_GIF_BYTES = 800 * 1024;

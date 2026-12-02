@@ -60,7 +60,7 @@
       <div class="preview" id="preview">
         <div class="chat" id="chat">
           <div class="gif-layer" id="gifLayer"></div>
-          <p><b id="chatName">[CMG] Safiraa</b> <span id="chatText">Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old.</span></p>
+          <p><b id="chatName">[CMG] Safiraa</b> <img class="badge" id="chatBadge" alt="" hidden> <span id="chatText">_______________________ _______________________________________________________</span></p>
         </div>
         <span class="player"></span>
       </div>
@@ -80,7 +80,17 @@
             <label class="glow" title="Glow"><input type="checkbox" id="inTextGlow"> Glow</label>
           </div>
         </div>
-        <label class="gif-btn">+ Add GIF <small>(max 800KB)</small><input type="file" id="inGif" accept="image/gif,image/*" multiple hidden></label>
+        <div class="badges" role="radiogroup" aria-label="Badge">
+          <span class="badges-label">Badge</span>
+          <button type="button" class="badge-opt" data-badge="" aria-label="No badge" title="No badge">None</button>
+          <button type="button" class="badge-opt" data-badge="assets/DevBadge.png" title="Dev"><img src="assets/DevBadge.png" alt="Dev badge"></button>
+          <button type="button" class="badge-opt" data-badge="assets/verified.png" title="Verified"><img src="assets/verified.png" alt="Verified badge"></button>
+          <button type="button" class="badge-opt" data-badge="assets/Sword.png" title="Sword"><img src="assets/Sword.png" alt="Sword badge"></button>
+        </div>
+        <div class="gif-actions">
+          <label class="gif-btn">+ Add GIF <small>(max 800KB)</small><input type="file" id="inGif" accept="image/gif,image/*" multiple hidden></label>
+          <button type="button" class="gif-btn gif-remove" id="btnRemoveGif" hidden>Remove GIF</button>
+        </div>
         <p class="hint">Drag a GIF to move it, drag its corner to resize. It stays inside the chat box. Double-click to remove.</p>
       </form>
 
