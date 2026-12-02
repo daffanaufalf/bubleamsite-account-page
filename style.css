@@ -1,0 +1,230 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+  overflow: hidden;
+  background-color: #7b7f84;
+  background-image:
+    linear-gradient(rgba(0,0,0,.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ---------- Game background ---------- */
+.game { position: fixed; inset: 0; pointer-events: none; }
+
+.cell, .dot {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--c);
+}
+.cell {
+  width: var(--s);
+  height: var(--s);
+  box-shadow: inset 0 0 0 6px rgba(0,0,0,.2);
+}
+.cell.spiky {
+  outline: 4px dotted var(--c);
+  outline-offset: 1px;
+}
+.dot { width: 20px; height: 20px; }
+
+/* ---------- Modal (matches bubleam.site #helloDialog + Bootstrap 3 type) ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.modal {
+  margin: auto;            /* centers without clipping when taller than viewport */
+  width: 380px;
+  max-width: 100%;
+  height: fit-content;
+  background: #fff;
+  border-radius: 15px;
+  padding: 5px 15px 15px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.42857143;
+  color: #333;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 15px;
+  font-size: 14px;
+  color: #777;
+}
+.breadcrumb a { color: #337ab7; text-decoration: none; }
+.breadcrumb a:hover { color: #23527c; text-decoration: underline; }
+.breadcrumb .sep { color: #ccc; }
+.breadcrumb .current { color: #777; }
+
+.modal h1 {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.42857143;
+  color: #333;
+  margin: 20px 0 10px;
+}
+
+/* Preview of the in-game chat — height hugs the chat box */
+.preview {
+  position: relative;
+  padding: 70px 8px 70px;
+  margin-bottom: 14px;
+  background-color: #111;
+  background-image:
+    radial-gradient(circle, #e04 1.5px, transparent 2px),
+    radial-gradient(circle, #a6f 1.5px, transparent 2px),
+    linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 47px 53px, 61px 41px, 14px 14px, 14px 14px;
+  background-position: 8px 12px, 30px 4px, 0 0, 0 0;
+  overflow: hidden;
+}
+
+.chat {
+  position: relative;
+  padding: 6px;
+  overflow: hidden;        /* GIFs are clipped to the chat box */
+  isolation: isolate;
+  /* Replace with the user's chosen background image: */
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.55), rgba(0,0,0,.25)),
+    var(--chat-bg, linear-gradient(90deg, #2a1a10, #b07a4a 45%, #1d140e));
+  background-size: cover;
+  background-position: center;
+}
+.chat p {
+  position: relative;
+  z-index: 1;              /* text above GIF background */
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #fff;
+  pointer-events: none;    /* clicks go through to GIFs while editing */
+}
+.chat b { color: #ff1aa8; }
+
+.player {
+  position: absolute;
+  left: 6px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #1aff1a;
+}
+
+/* GIF background layer (inside chat box) */
+.gif-layer { position: absolute; inset: 0; z-index: 0; }
+.gif {
+  position: absolute;
+  user-select: none;
+  touch-action: none;
+}
+.gif img { display: block; width: 100%; height: auto; pointer-events: none; }
+.gif .handle { display: none; }
+
+.chat.is-editing .gif { cursor: move; outline: 1px dashed rgba(255,255,255,.6); outline-offset: -1px; }
+.chat.is-editing .gif.active { outline-color: #fff; }
+.chat.is-editing .gif .handle {
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  border: 1px solid #161616;
+  cursor: nwse-resize;
+}
+
+/* Editor form */
+.editor { display: grid; gap: 10px; margin-bottom: 15px; }
+.editor[hidden] { display: none; }
+.editor .colors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.swatch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #555;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,.075);
+  transition: border-color .15s, box-shadow .15s;
+}
+.swatch:focus-within {
+  border-color: #66afe9;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,.075), 0 0 8px rgba(102,175,233,.6);
+}
+.swatch input[type=color] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+}
+.swatch input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+.swatch input[type=color]::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.swatch input[type=color]::-moz-color-swatch { border: 0; border-radius: 50%; }
+.swatch .hex {
+  width: 0;
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: none;
+  font: 13px Menlo, Monaco, Consolas, "Courier New", monospace;
+  color: #555;
+  text-transform: uppercase;
+}
+.swatch .hex.invalid { color: #a94442; }
+
+.editor .gif-btn {
+  display: block;
+  text-align: center;
+  padding: 6px 12px;
+  border: 1px dashed #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+}
+.editor .gif-btn:hover { background: #e6e6e6; border-color: #adadad; }
+.editor .hint { font-size: 12px; color: #777; }
+
+/* Buttons (Bootstrap 3) */
+.btn {
+  display: block;
+  width: 100%;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font: 14px/1.42857143 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.btn + .btn { margin-top: 10px; }
+.btn.primary { background: #337ab7; border-color: #2e6da4; color: #fff; }
+.btn.primary:hover { background: #286090; border-color: #204d74; }
+.btn.secondary { background: #fff; border-color: #ccc; color: #333; }
+.btn.secondary:hover { background: #e6e6e6; border-color: #adadad; }

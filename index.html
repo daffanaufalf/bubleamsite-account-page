@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bubble.am – Edit Chat Background</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Game background -->
+  <div class="game" aria-hidden="true">
+    <span class="cell big" style="--c:#b0063a;--s:300px;left:120px;top:-210px"></span>
+    <span class="cell big" style="--c:#0aa64a;--s:150px;left:838px;top:-75px"></span>
+    <span class="cell big" style="--c:#0aa64a;--s:120px;left:978px;top:-25px"></span>
+    <span class="cell big" style="--c:#e07a00;--s:300px;left:-230px;top:210px"></span>
+    <span class="cell big" style="--c:#6aae0a;--s:124px;left:844px;top:195px"></span>
+    <span class="cell big spiky" style="--c:#109010;--s:136px;left:317px;top:555px"></span>
+    <span class="cell big" style="--c:#0a90b0;--s:60px;left:597px;top:618px"></span>
+    <span class="cell big" style="--c:#0a90b0;--s:70px;left:1002px;top:530px"></span>
+    <span class="cell big" style="--c:#7a10c0;--s:50px;left:-22px;top:605px"></span>
+
+    <span class="dot" style="--c:#d63a00;left:-8px;top:93px"></span>
+    <span class="dot" style="--c:#14c0c8;left:289px;top:101px"></span>
+    <span class="dot" style="--c:#60b010;left:198px;top:132px"></span>
+    <span class="dot" style="--c:#d00010;left:645px;top:53px"></span>
+    <span class="dot" style="--c:#0ac080;left:739px;top:48px"></span>
+    <span class="dot" style="--c:#c01070;left:470px;top:-12px"></span>
+    <span class="dot" style="--c:#14c0c8;left:890px;top:91px"></span>
+    <span class="dot" style="--c:#0050d0;left:795px;top:130px"></span>
+    <span class="dot" style="--c:#d63a00;left:946px;top:151px"></span>
+    <span class="dot" style="--c:#0050d0;left:36px;top:219px"></span>
+    <span class="dot" style="--c:#c01070;left:222px;top:234px"></span>
+    <span class="dot" style="--c:#10b010;left:94px;top:273px"></span>
+    <span class="dot" style="--c:#c8b000;left:981px;top:322px"></span>
+    <span class="dot" style="--c:#10b010;left:800px;top:375px"></span>
+    <span class="dot" style="--c:#60b010;left:240px;top:403px"></span>
+    <span class="dot" style="--c:#0050d0;left:109px;top:436px"></span>
+    <span class="dot" style="--c:#d63a00;left:308px;top:449px"></span>
+    <span class="dot" style="--c:#0050d0;left:962px;top:411px"></span>
+    <span class="dot" style="--c:#9010d0;left:889px;top:437px"></span>
+    <span class="dot" style="--c:#14c0c8;left:644px;top:510px"></span>
+    <span class="dot" style="--c:#d00010;left:801px;top:530px"></span>
+    <span class="dot" style="--c:#14c0c8;left:19px;top:560px"></span>
+    <span class="dot" style="--c:#c01070;left:219px;top:581px"></span>
+  </div>
+
+  <!-- Modal -->
+  <main class="overlay">
+    <section class="modal" role="dialog" aria-labelledby="modal-title">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="#">Bubble.am</a>
+        <span class="sep">›</span>
+        <a href="#">Account</a>
+        <span class="sep">›</span>
+        <span class="current">Edit Chat Background</span>
+      </nav>
+
+      <h1 id="modal-title">Edit Chat Background</h1>
+
+      <div class="preview" id="preview">
+        <div class="chat" id="chat">
+          <div class="gif-layer" id="gifLayer"></div>
+          <p><b id="chatName">[CMG] Safiraa</b> <span id="chatText">Contrary to popular belief, Lorem Ipsum is not simply random text. It has roots in a piece of classical Latin literature from 45 BC, making it over 2000 years old.</span></p>
+        </div>
+        <span class="player"></span>
+      </div>
+
+      <form class="editor" id="editor" hidden>
+        <div class="colors">
+          <div class="swatch">
+            <span>Name</span>
+            <input type="color" id="inNameColor" aria-label="Name color">
+            <input type="text" class="hex" data-for="inNameColor" maxlength="7" spellcheck="false" aria-label="Name color hex">
+          </div>
+          <div class="swatch">
+            <span>Text</span>
+            <input type="color" id="inTextColor" aria-label="Text color">
+            <input type="text" class="hex" data-for="inTextColor" maxlength="7" spellcheck="false" aria-label="Text color hex">
+          </div>
+        </div>
+        <label class="gif-btn">+ Add GIF<input type="file" id="inGif" accept="image/gif,image/*" multiple hidden></label>
+        <p class="hint">Drag a GIF to move it, drag its corner to resize. Double-click to remove.</p>
+      </form>
+
+      <button class="btn primary" id="btnPrimary" type="button">Edit</button>
+      <button class="btn secondary" id="btnCancel" type="button">Cancel</button>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
