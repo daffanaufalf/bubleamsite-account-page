@@ -112,7 +112,7 @@ body {
 .chat .badge { height: 1.2em; width: auto; vertical-align: -0.2em; margin: 0 2px; }
 .chat .badge[hidden] { display: none; }
 
-.badges { display: flex; align-items: center; gap: 8px; }
+.badges { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .badges-label { color: #555; margin-right: 4px; }
 .badge-opt {
   display: grid;
@@ -131,7 +131,216 @@ body {
 .badge-opt:hover { background: #e6e6e6; }
 .badge-opt.selected { border-color: #337ab7; box-shadow: 0 0 0 2px rgba(51,122,183,.35); }
 
-.chat b { color: #ff1aa8; }
+/* Colour tokens — override to re-skin the effect:
+   --ink    main text colour (defaults to currentColor)
+   --ink-2  primary accent   --ink-3  secondary accent */
+:root { --ink: currentColor; --ink-2: #FF4FD8; --ink-3: #4FF8FF; }
+
+.chat .nick {
+  position: relative;
+  display: inline-block;
+  font-weight: 700;
+  color: #ff1aa8;
+}
+.chat .nick b {
+  font-weight: inherit;
+  display: inline;
+}
+
+/* Snow effect masked inside the nickname text */
+.chat .nick.snow {
+  background-color: var(--nick-color, #ff1aa8);
+  background-image: var(--snow-bg);
+  background-size: 24px 24px, 32px 32px, 20px 20px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  animation: textSnowFall 10s linear infinite;
+}
+@keyframes textSnowFall {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to   { background-position: 24px 72px, -32px 64px, 0 40px; }
+}
+
+/* Fire effect masked inside the nickname text */
+.chat .nick.fire {
+  background-image: var(--fire-bg), linear-gradient(to top, #fff6a8 0%, #ffb300 32%, #ff4500 70%, #b30000 100%);
+  background-size: 24px 24px, 32px 32px, 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  animation: textFireRise 6s linear infinite;
+}
+@keyframes textFireRise {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to   { background-position: 24px -72px, -32px -64px, 0 0; }
+}
+
+/* 69 Kilovolt — letters crackle with staggered electric discharge flashes */
+.fx-voltage {
+  font: 600 32px/1.1 "JetBrains Mono", monospace;
+  letter-spacing: .12em;
+  color: var(--ink);
+  display: inline-flex;
+}
+.fx-voltage b {
+  font-weight: inherit;
+  display: inline-block;
+  animation: fx-voltage 2.6s steps(1) infinite;
+  animation-delay: calc(var(--i) * .08s);
+}
+/* Adapt font sizing inside the chat preview while preserving exact animation */
+.chat .nick.fx-voltage {
+  font: 700 13px/1.35 Arial, sans-serif;
+  letter-spacing: normal;
+  display: inline-flex;
+}
+.chat .nick.fx-voltage b {
+  display: inline-block;
+}
+@keyframes fx-voltage {
+  0%, 100% {
+    transform: none;
+    color: var(--ink);
+    text-shadow: none;
+    filter: brightness(1);
+  }
+  7% {
+    transform: translate(1px, -1px) skewX(-10deg);
+    color: #fff;
+    text-shadow:
+      0 0 4px #fff,
+      0 0 14px var(--ink-3),
+      2px 0 0 var(--ink-2),
+     -2px 0 0 var(--ink-3);
+    filter: brightness(1.85);
+  }
+  9% {
+    transform: translate(-1px, 1px) skewX(8deg);
+    color: var(--ink-3);
+    text-shadow:
+      0 0 10px var(--ink-3),
+      0 0 22px color-mix(in srgb, var(--ink-3) 70%, transparent);
+  }
+  11%, 48% {
+    transform: none;
+    color: var(--ink);
+    text-shadow: none;
+    filter: brightness(1);
+  }
+  61% {
+    transform: translate(0, -1px) skewX(4deg);
+    color: #fff;
+    text-shadow:
+      0 0 6px var(--ink-2),
+      0 0 18px var(--ink-2),
+     -1px 0 0 var(--ink-3);
+    filter: brightness(1.6);
+  }
+  63% {
+    transform: none;
+    color: var(--ink);
+    text-shadow: none;
+    filter: brightness(1);
+  }
+}
+
+/* 09 Bisect — the word is sliced horizontally; halves drift apart and re-align */
+.fx-sliced {
+  position: relative;
+  font: 600 32px/1.1 "JetBrains Mono", monospace;
+  letter-spacing: .06em;
+  color: transparent;
+}
+.fx-sliced::before, .fx-sliced::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.fx-sliced::before {
+  clip-path: inset(0 0 50% 0);
+  animation: fx-sliced-top 3s ease-in-out infinite;
+}
+.fx-sliced::after {
+  clip-path: inset(50% 0 0 0);
+  animation: fx-sliced-bot 3s ease-in-out infinite;
+}
+.chat .nick.fx-sliced {
+  font: 700 13px/1.35 Arial, sans-serif;
+  letter-spacing: normal;
+  color: transparent !important;
+}
+@keyframes fx-sliced-top {
+  0%, 22%, 78%, 100% { transform: translateX(0); }
+  38%, 62% { transform: translateX(8px); color: var(--ink-2); }
+}
+@keyframes fx-sliced-bot {
+  0%, 22%, 78%, 100% { transform: translateX(0); }
+  38%, 62% { transform: translateX(-8px); color: var(--ink-3); }
+}
+
+/* Glitch — RGB split slices with erratic digital jitter */
+.fx-glitch {
+  position: relative;
+  color: var(--ink);
+  animation: fx-glitch-main 2.8s steps(1) infinite;
+}
+.fx-glitch::before,
+.fx-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fx-glitch::before {
+  color: var(--ink-2);
+  animation: fx-glitch-1 2.4s steps(1) infinite;
+}
+.fx-glitch::after {
+  color: var(--ink-3);
+  animation: fx-glitch-2 2.1s steps(1) infinite;
+}
+@keyframes fx-glitch-main {
+  0%, 91%, 95%, 100% { transform: none; }
+  92% { transform: translate(-1px, 0) skewX(4deg); }
+  94% { transform: translate(1px, 0) skewX(-3deg); }
+}
+@keyframes fx-glitch-1 {
+  0%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  12% { clip-path: inset(10% 0 65% 0); transform: translate(-2px, 0); }
+  14% { clip-path: inset(55% 0 15% 0); transform: translate(2px, -1px); }
+  16%, 54% { clip-path: inset(0 0 100% 0); transform: none; }
+  55% { clip-path: inset(30% 0 40% 0); transform: translate(-3px, 1px); }
+  57% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
+  59% { clip-path: inset(0 0 100% 0); transform: none; }
+}
+@keyframes fx-glitch-2 {
+  0%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  13% { clip-path: inset(45% 0 25% 0); transform: translate(2px, 1px); }
+  15% { clip-path: inset(5% 0 70% 0); transform: translate(-2px, 0); }
+  17%, 72% { clip-path: inset(0 0 100% 0); transform: none; }
+  73% { clip-path: inset(20% 0 50% 0); transform: translate(3px, -1px); }
+  75% { clip-path: inset(60% 0 15% 0); transform: translate(-2px, 1px); }
+  77% { clip-path: inset(0 0 100% 0); transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-voltage b,
+  .fx-sliced::before,
+  .fx-sliced::after,
+  .fx-glitch,
+  .fx-glitch::before,
+  .fx-glitch::after,
+  .chat .nick.snow,
+  .chat .nick.fire {
+    animation: none;
+  }
+}
 
 .player {
   position: absolute;
@@ -175,9 +384,9 @@ body {
 .swatch {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   height: 34px;
-  padding: 0 8px 0 12px;
+  padding: 0 8px 0 10px;
   border: 1px solid #ccc;
   border-radius: 4px;
   font-size: 14px;

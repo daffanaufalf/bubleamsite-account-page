@@ -15,6 +15,7 @@ const defaults = {
   nameColor: "#ff1aa8",
   textColor: "#ffffff",
   nameGlow: false,
+  nameEffect: "voltage", // "", "snow", "fire", "voltage", "sliced", "glitch"
   textGlow: false,
   badge: "", // "" = none, otherwise an image path from assets/
   gifs: [] // { src, x, y, w } — all in % of the chat box (x/y = top-left, w = width)
@@ -42,16 +43,110 @@ function fitGif(g, el) {
   el.style.top = g.y + "%";
 }
 
+// Snow: generate crisp 2x HiDPI seamless tileable fine snow particle layers masked inside the nickname text
+function makeSnowTile(size, count, minR, maxR) {
+  const scale = 2;
+  const c = document.createElement("canvas");
+  c.width = c.height = size * scale;
+  const ctx = c.getContext("2d");
+  ctx.scale(scale, scale);
+  for (let i = 0; i < count; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const r = minR + Math.random() * (maxR - minR);
+    const a = 0.7 + Math.random() * 0.3;
+    // Wrap around tile edges so tiling is seamless
+    for (const ox of [-size, 0, size]) {
+      for (const oy of [-size, 0, size]) {
+        ctx.beginPath();
+        ctx.arc(x + ox, y + oy, r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+        ctx.fill();
+      }
+    }
+  }
+  return `url("${c.toDataURL()}")`;
+}
+
+chatName.style.setProperty("--snow-bg", [
+  makeSnowTile(24, 18, 0.35, 0.75),
+  makeSnowTile(32, 22, 0.3, 0.65),
+  makeSnowTile(20, 14, 0.25, 0.5)
+].join(", "));
+
+// Fire: generate crisp 2x HiDPI seamless rising flame wisps & glowing embers
+function makeFireTile(size, count, minR, maxR) {
+  const scale = 2;
+  const c = document.createElement("canvas");
+  c.width = c.height = size * scale;
+  const ctx = c.getContext("2d");
+  ctx.scale(scale, scale);
+  const colors = [
+    [255, 250, 190],
+    [255, 210, 60],
+    [255, 115, 0],
+    [255, 50, 0]
+  ];
+  for (let i = 0; i < count; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const r = minR + Math.random() * (maxR - minR);
+    const [cr, cg, cb] = colors[Math.floor(Math.random() * colors.length)];
+    const a = 0.55 + Math.random() * 0.45;
+    for (const ox of [-size, 0, size]) {
+      for (const oy of [-size, 0, size]) {
+        const g = ctx.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r * 2.2);
+        g.addColorStop(0, `rgba(${cr},${cg},${cb},${a.toFixed(2)})`);
+        g.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(x + ox, y + oy, r * 1.3, r * 2.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  return `url("${c.toDataURL()}")`;
+}
+
+chatName.style.setProperty("--fire-bg", [
+  makeFireTile(24, 16, 0.55, 1.3),
+  makeFireTile(32, 18, 0.5, 1.1)
+].join(", "));
+
 function render(state) {
+  const fx = state.nameEffect || "";
+  const hasSnow = fx === "snow";
+  const hasFire = fx === "fire";
+  const hasVolt = fx === "voltage";
+  const hasSliced = fx === "sliced";
+  const hasGlitch = fx === "glitch";
+  const useDropShadow = hasSnow || hasFire || hasVolt || hasSliced || hasGlitch;
+  chatName.classList.toggle("snow", hasSnow);
+  chatName.classList.toggle("fire", hasFire);
+  chatName.classList.toggle("fx-voltage", hasVolt);
+  chatName.classList.toggle("fx-sliced", hasSliced);
+  chatName.classList.toggle("fx-glitch", hasGlitch);
+  chatName.style.setProperty("--nick-color", state.nameColor);
+  chatName.style.setProperty("--ink", state.nameColor);
   chatName.style.color = state.nameColor;
-  chatName.style.textShadow = glow(state.nameColor, state.nameGlow);
+  chatName.style.textShadow = useDropShadow ? "none" : glow(state.nameColor, state.nameGlow);
+  if (useDropShadow && state.nameGlow) {
+    const c1 = hasFire ? "#ff7b00" : state.nameColor;
+    const c2 = hasFire ? "#ff2200" : state.nameColor;
+    chatName.style.filter = `drop-shadow(0 0 3px ${c1}) drop-shadow(0 0 7px ${c2})`;
+  } else {
+    chatName.style.filter = "none";
+  }
   chatText.style.color = state.textColor;
   chatText.style.textShadow = glow(state.textColor, state.textGlow);
+
+  document.querySelectorAll("#nameEffects .badge-opt").forEach((b) =>
+    b.classList.toggle("selected", b.dataset.effect === fx));
 
   const badge = $("chatBadge");
   badge.hidden = !state.badge;
   if (state.badge) badge.src = state.badge;
-  document.querySelectorAll(".badge-opt").forEach((b) =>
+  document.querySelectorAll(".badges:not(#nameEffects) .badge-opt").forEach((b) =>
     b.classList.toggle("selected", b.dataset.badge === (state.badge || "")));
 
   gifLayer.replaceChildren();
@@ -86,8 +181,14 @@ function setEditing(on) {
   render(on ? draft : saved);
 }
 
+$("nameEffects").addEventListener("click", (e) => {
+  const opt = e.target.closest(".badge-opt");
+  if (!opt || !draft) return;
+  draft.nameEffect = opt.dataset.effect;
+  render(draft);
+});
 $("inNameGlow").addEventListener("change", (e) => { draft.nameGlow = e.target.checked; render(draft); });
-document.querySelector(".badges").addEventListener("click", (e) => {
+document.querySelector(".badges:not(#nameEffects)").addEventListener("click", (e) => {
   const opt = e.target.closest(".badge-opt");
   if (!opt || !draft) return;
   draft.badge = opt.dataset.badge;

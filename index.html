@@ -60,7 +60,7 @@
       <div class="preview" id="preview">
         <div class="chat" id="chat">
           <div class="gif-layer" id="gifLayer"></div>
-          <p><b id="chatName">[CMG] Safiraa</b> <img class="badge" id="chatBadge" alt="" hidden> <span id="chatText">_______________________ _______________________________________________________</span></p>
+          <p><span id="chatName" class="nick fx-voltage" data-text="[CMG] Safiraa" role="img" aria-label="[CMG] Safiraa"><b aria-hidden="true" style="--i:0">[</b><b aria-hidden="true" style="--i:1">C</b><b aria-hidden="true" style="--i:2">M</b><b aria-hidden="true" style="--i:3">G</b><b aria-hidden="true" style="--i:4">]</b><b aria-hidden="true" style="--i:5">&nbsp;</b><b aria-hidden="true" style="--i:6">S</b><b aria-hidden="true" style="--i:7">a</b><b aria-hidden="true" style="--i:8">f</b><b aria-hidden="true" style="--i:9">i</b><b aria-hidden="true" style="--i:10">r</b><b aria-hidden="true" style="--i:11">a</b><b aria-hidden="true" style="--i:12">a</b></span> <img class="badge" id="chatBadge" alt="" hidden> <span id="chatText">_______________________ _______________________________________________________</span></p>
         </div>
         <span class="player"></span>
       </div>
@@ -79,6 +79,15 @@
             <input type="text" class="hex" data-for="inTextColor" maxlength="7" spellcheck="false" aria-label="Text color hex">
             <label class="glow" title="Glow"><input type="checkbox" id="inTextGlow"> Glow</label>
           </div>
+        </div>
+        <div class="badges" id="nameEffects" role="radiogroup" aria-label="Nickname effect">
+          <span class="badges-label">Effect</span>
+          <button type="button" class="badge-opt" data-effect="">None</button>
+          <button type="button" class="badge-opt" data-effect="snow">Snow</button>
+          <button type="button" class="badge-opt" data-effect="fire">Fire</button>
+          <button type="button" class="badge-opt" data-effect="voltage">Kilovolt</button>
+          <button type="button" class="badge-opt" data-effect="sliced">Bisect</button>
+          <button type="button" class="badge-opt" data-effect="glitch">Glitch</button>
         </div>
         <div class="badges" role="radiogroup" aria-label="Badge">
           <span class="badges-label">Badge</span>
