@@ -10,6 +10,30 @@ const chatName = $("chatName");
 const chatText = $("chatText");
 
 const STORAGE_KEY = "bubbleam.chatBg.v2";
+const ACCOUNT_KEY = "bubbleam.account.demo";
+
+// Sync nickname + guild tag from Account page (supports Japanese, emojis, symbols via grapheme splitting)
+function syncNickFromAccount() {
+  try {
+    const acc = JSON.parse(localStorage.getItem(ACCOUNT_KEY));
+    if (!acc || !acc.username) return;
+    const tag = acc.guild && acc.guild.tag ? `${acc.guild.tag} ` : "";
+    const full = tag + acc.username;
+    chatName.setAttribute("data-text", full);
+    chatName.setAttribute("aria-label", full);
+    const seg = typeof Intl !== "undefined" && Intl.Segmenter
+      ? Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(full), (s) => s.segment)
+      : Array.from(full);
+    chatName.replaceChildren(...seg.map((ch, i) => {
+      const b = document.createElement("b");
+      b.setAttribute("aria-hidden", "true");
+      b.style.setProperty("--i", i);
+      b.textContent = ch === " " ? "\u00a0" : ch;
+      return b;
+    }));
+  } catch {}
+}
+syncNickFromAccount();
 
 // Name and text are a fixed example ("[Guild] Name" format) — only colors + GIFs are editable.
 const defaults = {
@@ -269,7 +293,10 @@ btnPrimary.addEventListener("click", () => {
   persist(saved);
   setEditing(false);
 });
-btnCancel.addEventListener("click", () => { if (editing) setEditing(false); });
+btnCancel.addEventListener("click", () => {
+  if (editing) setEditing(false);
+  else window.location.href = "./account.html";
+});
 
 // Storage
 function load() {

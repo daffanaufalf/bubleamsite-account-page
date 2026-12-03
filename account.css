@@ -1,0 +1,575 @@
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.42857143;
+  color: #333;
+}
+
+body {
+  overflow: hidden;
+  background-color: #7b7f84;
+  background-image:
+    linear-gradient(rgba(0,0,0,.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+a {
+  color: #337ab7;
+  text-decoration: none;
+}
+a:hover {
+  color: #23527c;
+  text-decoration: underline;
+}
+
+/* ---------- Game background ---------- */
+.game {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.cell, .dot {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--c);
+}
+.cell {
+  width: var(--s);
+  height: var(--s);
+  box-shadow: inset 0 0 0 6px rgba(0,0,0,.2);
+}
+.cell.spiky {
+  outline: 4px dotted var(--c);
+  outline-offset: 1px;
+}
+.dot { width: 20px; height: 20px; }
+
+/* ---------- Overlay & Dialog (matches bubleam.site #spa-loginOverlay & #helloDialog) ---------- */
+#spa-loginOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 499;
+  display: flex;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+#helloDialog {
+  position: relative;
+  margin: auto;
+  width: 380px;
+  max-width: 100%;
+  min-height: 520px;
+  background-color: #fff;
+  border-radius: 15px;
+  padding: 5px 15px 15px;
+  transition: min-height 0.2s ease;
+}
+
+/* ---------- Account header & nav ---------- */
+.acc-breadcrumb {
+  font-size: 14px;
+  color: #888;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+.acc-nav {
+  text-align: center;
+  margin-top: 30px;
+  margin-bottom: 0;
+}
+
+.acc-divider {
+  border: none;
+  border-top: 1px solid #ccc;
+  margin: 15px 0 0 0;
+}
+
+/* ---------- Account info table ---------- */
+.acc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0;
+}
+.acc-label {
+  width: 90px;
+  padding: 6px 4px;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+}
+.acc-val {
+  padding: 6px 4px;
+  border-bottom: 1px solid #eee;
+}
+
+/* Name + color picker + rename */
+.acc-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#spa-colorDot {
+  width: 16px;
+  height: 16px;
+  background: #ccc;
+  cursor: pointer;
+  border: 2px solid #aaa;
+  flex: none;
+}
+.acc-rename-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  margin-left: 2px;
+  border: none;
+  background: none;
+  font: 12px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #337ab7;
+  cursor: pointer;
+}
+.acc-rename-btn:hover:not(:disabled) {
+  color: #23527c;
+  text-decoration: underline;
+}
+.acc-rename-btn i {
+  font-size: 10px;
+}
+.acc-rename-btn span {
+  color: #888;
+  font-size: 11px;
+}
+.acc-rename-btn.is-locked {
+  color: #888;
+}
+.acc-rename-btn.is-locked:hover {
+  color: #555;
+  text-decoration: underline;
+}
+.acc-rename-btn:disabled {
+  color: #aaa;
+  cursor: not-allowed;
+}
+.acc-rename-msg {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* ---------- Change Nickname Modal ---------- */
+.rename-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.rename-backdrop[hidden] {
+  display: none;
+}
+.rename-dialog {
+  width: 340px;
+  max-width: 100%;
+  background: #fff;
+  border-radius: 15px;
+  padding: 18px 20px 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.28);
+}
+.rename-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.rename-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+.rename-close {
+  border: none;
+  background: none;
+  font-size: 22px;
+  line-height: 1;
+  color: #999;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.rename-close:hover { color: #333; }
+.rename-sub {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: #777;
+}
+.rename-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 5px;
+}
+.rename-input {
+  width: 100%;
+  height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: 14px "Helvetica Neue", Helvetica, Arial, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  color: #333;
+  outline: none;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075);
+}
+.rename-input:focus {
+  border-color: #66afe9;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(102, 175, 233, 0.6);
+}
+.rename-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #888;
+}
+.rename-count {
+  flex: none;
+  font-weight: 600;
+}
+.rename-count.over {
+  color: #d9534f;
+}
+.rename-preview {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rename-preview-label {
+  font-size: 11px;
+  color: #aaa;
+  flex: none;
+}
+.rename-err {
+  min-height: 16px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #d9534f;
+}
+.rename-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.rename-actions .btn {
+  flex: 1;
+}
+.btn-rename-cancel {
+  background: #fff;
+  border: 1px solid #ccc;
+  color: #333;
+}
+.btn-rename-cancel:hover { background: #e6e6e6; filter: none; }
+.btn-rename-save {
+  background: #337ab7;
+  border: 1px solid #2e6da4;
+  color: #fff;
+  font-weight: bold;
+}
+.btn-rename-save:hover { background: #286090; filter: none; }
+#spa-colorPicker {
+  margin-top: 5px;
+}
+.acc-color-list {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.spa-colorOption {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+#spa-colorMsg {
+  font-size: 12px;
+  color: green;
+}
+
+/* Skins */
+.acc-skins {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acc-skin-box {
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border: 2px solid #ddd;
+  background: #333;
+  cursor: pointer;
+}
+#spa-skinGuildWrap {
+  background: #555;
+}
+.acc-skin-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- Upload Skin Buttons ---------- */
+.acc-upload-wrap {
+  margin-top: 12px;
+}
+.btn {
+  display: inline-block;
+  padding: 6px 12px;
+  font: 14px/1.42857143 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  text-align: center;
+  cursor: pointer;
+  border-radius: 4px;
+  border: none;
+  transition: filter 0.15s;
+}
+.btn:hover { filter: brightness(0.95); }
+
+.btn-upload-main {
+  display: block;
+  width: 100%;
+  background: linear-gradient(to right, #f0a500, #f5c518);
+  color: #fff;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.btn-chat-bg {
+  display: block;
+  width: 100%;
+  background: #337ab7;
+  color: #fff;
+  font-weight: bold;
+  text-decoration: none;
+}
+.btn-chat-bg:hover {
+  background: #286090;
+  color: #fff;
+  text-decoration: none;
+  filter: none;
+}
+.btn-chat-bg.is-locked {
+  background: #f5f5f5;
+  color: #777;
+  border: 1px solid #d5d5d5;
+  font-weight: 600;
+}
+.btn-chat-bg.is-locked:hover {
+  background: #ececec;
+  color: #555;
+}
+.btn-chat-bg .lock-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e9e9e9;
+  color: #666;
+  font-size: 10px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+/* ---------- Paid Feature Modal ---------- */
+.paid-lock-icon {
+  color: #f0a500;
+  margin-right: 4px;
+}
+.paid-desc {
+  margin: 8px 0 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #555;
+}
+.paid-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f8f9fa;
+  border: 1px solid #e6e8eb;
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 12px;
+}
+.paid-note i {
+  color: #5865f2;
+  font-size: 16px;
+  flex: none;
+}
+.paid-copy-msg {
+  min-height: 16px;
+  font-size: 12px;
+  color: green;
+  text-align: center;
+  margin-top: -6px;
+  margin-bottom: 6px;
+}
+.btn-contact-admin {
+  background: #5865f2;
+  color: #fff;
+  font-weight: bold;
+  text-decoration: none;
+}
+.btn-contact-admin:hover {
+  background: #4752c4;
+  color: #fff;
+  text-decoration: none;
+  filter: none;
+}
+
+/* ---------- Demo preview bar ---------- */
+.demo-bar {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(20, 20, 20, 0.82);
+  color: #ddd;
+  font-size: 11px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+.demo-bar button {
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+}
+.demo-bar button:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+#spa-uploadOptions {
+  margin-bottom: 8px;
+}
+.acc-upload-row {
+  display: flex;
+  gap: 8px;
+}
+.btn-upload-vip,
+.btn-upload-normal {
+  flex: 1;
+  color: #fff;
+  font-weight: bold;
+  padding: 8px 4px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.btn-upload-vip {
+  background: linear-gradient(to right, #d4af37, #b38f24);
+}
+.btn-upload-normal {
+  background: linear-gradient(to right, #f0a500, #f5c518);
+}
+.btn-upload-vip span,
+.btn-upload-normal span {
+  font-size: 11px;
+  font-weight: normal;
+}
+
+.acc-upload-cancel {
+  text-align: center;
+  margin-top: 8px;
+}
+.acc-upload-cancel a {
+  font-size: 12px;
+  color: #888;
+  text-decoration: none;
+}
+.acc-upload-cancel a:hover {
+  text-decoration: underline;
+}
+
+#spa-pointMsg {
+  font-size: 13px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+/* ---------- Footer & Community Dropdown ---------- */
+#footer {
+  position: relative;
+  margin-top: 10px;
+  text-align: center;
+}
+#spaFooterContainer .text-muted {
+  display: inline-block;
+  margin-top: 50px;
+  color: #777;
+}
+.community-wrap {
+  position: relative;
+  display: inline-block;
+}
+#communityDropdown {
+  display: none;
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  min-width: 130px;
+  z-index: 999;
+  text-align: center;
+}
+#communityDropdown a {
+  display: block;
+  padding: 8px 10px;
+  color: #333;
+  text-decoration: none;
+  border-bottom: 1px solid #eee;
+}
+#communityDropdown a:last-child {
+  border-bottom: none;
+}
+#communityDropdown a:hover {
+  background: #f5f5f5;
+  text-decoration: none;
+}
+#communityDropdown a.guild-tag-link {
+  color: #000;
+  font-weight: bold;
+}

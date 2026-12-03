@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bubble.am – Account</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="account.css">
+</head>
+<body>
+  <!-- Game background -->
+  <div class="game" aria-hidden="true">
+    <span class="cell" style="--c:#b0063a;--s:300px;left:120px;top:-210px"></span>
+    <span class="cell" style="--c:#0aa64a;--s:150px;left:838px;top:-75px"></span>
+    <span class="cell" style="--c:#0aa64a;--s:120px;left:978px;top:-25px"></span>
+    <span class="cell" style="--c:#e07a00;--s:300px;left:-230px;top:210px"></span>
+    <span class="cell" style="--c:#6aae0a;--s:124px;left:844px;top:195px"></span>
+    <span class="cell spiky" style="--c:#109010;--s:136px;left:317px;top:555px"></span>
+    <span class="cell" style="--c:#0a90b0;--s:60px;left:597px;top:618px"></span>
+    <span class="cell" style="--c:#0a90b0;--s:70px;left:1002px;top:530px"></span>
+    <span class="cell" style="--c:#7a10c0;--s:50px;left:-22px;top:605px"></span>
+    <span class="dot" style="--c:#d63a00;left:-8px;top:93px"></span>
+    <span class="dot" style="--c:#14c0c8;left:289px;top:101px"></span>
+    <span class="dot" style="--c:#60b010;left:198px;top:132px"></span>
+    <span class="dot" style="--c:#d00010;left:645px;top:53px"></span>
+    <span class="dot" style="--c:#0ac080;left:739px;top:48px"></span>
+    <span class="dot" style="--c:#14c0c8;left:890px;top:91px"></span>
+    <span class="dot" style="--c:#0050d0;left:795px;top:130px"></span>
+    <span class="dot" style="--c:#d63a00;left:946px;top:151px"></span>
+    <span class="dot" style="--c:#0050d0;left:36px;top:219px"></span>
+    <span class="dot" style="--c:#c01070;left:222px;top:234px"></span>
+    <span class="dot" style="--c:#10b010;left:94px;top:273px"></span>
+    <span class="dot" style="--c:#c8b000;left:981px;top:322px"></span>
+    <span class="dot" style="--c:#10b010;left:800px;top:375px"></span>
+    <span class="dot" style="--c:#60b010;left:240px;top:403px"></span>
+    <span class="dot" style="--c:#0050d0;left:109px;top:436px"></span>
+    <span class="dot" style="--c:#d63a00;left:308px;top:449px"></span>
+    <span class="dot" style="--c:#9010d0;left:889px;top:437px"></span>
+    <span class="dot" style="--c:#14c0c8;left:644px;top:510px"></span>
+    <span class="dot" style="--c:#d00010;left:801px;top:530px"></span>
+  </div>
+
+  <!-- Account Overlay (matches bubleam.site #spa-loginOverlay > #helloDialog) -->
+  <div id="spa-loginOverlay">
+    <div id="helloDialog">
+      <div class="acc-breadcrumb">
+        <a href="#home">Bubble.am</a> &raquo; Account
+      </div>
+
+      <div class="acc-nav">
+        <strong>Account information</strong> |
+        <a href="#password">Password</a> |
+        <a href="#" id="spa-logoutLink">Logout</a>
+      </div>
+
+      <hr class="acc-divider">
+
+      <table class="acc-table">
+        <tr id="spa-accTypeRow">
+          <td class="acc-label">Account:</td>
+          <td id="spa-accType" class="acc-val">-</td>
+        </tr>
+        <tr id="spa-accVipRow" style="display:none;">
+          <td class="acc-label">Status:</td>
+          <td id="spa-accVip" class="acc-val"></td>
+        </tr>
+        <tr>
+          <td class="acc-label">Name:</td>
+          <td class="acc-val">
+            <div class="acc-name-row">
+              <span id="spa-accName">-</span>
+              <div id="spa-colorDot" title="Change cell color"></div>
+              <button type="button" id="spa-renameBtn" class="acc-rename-btn" title="Change nickname">
+                <i class="fa fa-pen"></i> Change nick <span id="spa-renameLeft">(2 left)</span>
+              </button>
+            </div>
+            <div id="spa-renameMsg" class="acc-rename-msg"></div>
+            <div id="spa-colorPicker" style="display:none;">
+              <div class="acc-color-list" id="spa-colorList"></div>
+            </div>
+          </td>
+        </tr>
+        <tr id="spa-skinRow" style="display:none;">
+          <td class="acc-label">Skin:</td>
+          <td class="acc-val">
+            <div class="acc-skins">
+              <div id="spa-skinGuildWrap" class="acc-skin-box" style="display:none;" title="Guild skin">
+                <img id="spa-skinGuildPreview" src="" alt="Guild skin">
+              </div>
+              <div id="spa-skinVipWrap" class="acc-skin-box" style="display:none;" title="VIP skin">
+                <img id="spa-skinVipPreview" src="" alt="VIP skin">
+              </div>
+              <div id="spa-skinPersonalWrap" class="acc-skin-box" style="display:none;" title="Personal skin">
+                <img id="spa-skinPreview" src="" alt="Personal skin">
+              </div>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="acc-label">Level:</td>
+          <td id="spa-accLevel" class="acc-val">-</td>
+        </tr>
+        <tr>
+          <td class="acc-label">Points:</td>
+          <td id="spa-accPoint" class="acc-val">-</td>
+        </tr>
+        <tr>
+          <td class="acc-label">Guild:</td>
+          <td id="spa-accGuild" class="acc-val">n/a</td>
+        </tr>
+        <tr>
+          <td class="acc-label">Email:</td>
+          <td id="spa-accEmail" class="acc-val">-</td>
+        </tr>
+        <tr>
+          <td class="acc-label">Last login:</td>
+          <td id="spa-accLastLogin" class="acc-val">-</td>
+        </tr>
+      </table>
+
+      <div class="acc-upload-wrap">
+        <button id="spa-mainUploadBtn" type="button" class="btn btn-upload-main">Upload your skin</button>
+
+        <div id="spa-uploadOptions" style="display:none;">
+          <div class="acc-upload-row">
+            <button id="spa-vipSkinBtn" type="button" class="btn btn-upload-vip">
+              &#9733; VIP Double Skin<br>
+              <span>(VIP members only)</span>
+            </button>
+            <button id="spa-normalSkinBtn" type="button" class="btn btn-upload-normal">
+              Normal Skin<br>
+              <span>(150 points)</span>
+            </button>
+          </div>
+          <div class="acc-upload-cancel">
+            <a href="javascript:void(0)" id="spa-cancelUpload">Cancel</a>
+          </div>
+        </div>
+
+        <a href="./index.html" id="spa-chatBgBtn" class="btn btn-chat-bg">Set Background Chat</a>
+
+        <div id="spa-pointMsg"></div>
+      </div>
+
+      <div id="footer">
+        <div id="spaFooterContainer">
+          <span class="text-muted">
+            <a href="#home">Home</a> |
+            <a href="#account">Account</a> |
+            <span class="community-wrap">
+              <a href="javascript:void(0)" id="communityBtn">Community</a>
+              <div id="communityDropdown">
+                <a href="#friends"><i class="fa fa-user-friends"></i> Friends</a>
+                <a href="#notifications"><i class="fa fa-bell"></i> Notifications</a>
+                <a href="#highscore"><i class="fa fa-area-chart"></i> Highscore</a>
+                <a href="#guilds" id="communityGuildsLink"><i class="fa fa-university"></i> Guilds</a>
+                <a href="#guild" id="communityGuildTag" class="guild-tag-link" style="display:none;"></a>
+              </div>
+            </span> |
+            <a href="https://www.instagram.com/amrufloryn" target="_blank" rel="noopener">Contact</a>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Nickname Modal -->
+  <div id="spa-renameModal" class="rename-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="renameModalTitle">
+    <div class="rename-dialog">
+      <div class="rename-header">
+        <h3 id="renameModalTitle">Change Nickname</h3>
+        <button type="button" id="spa-renameClose" class="rename-close" aria-label="Close">&times;</button>
+      </div>
+      <p class="rename-sub" id="spa-renameSub">You have 2 nickname changes remaining.</p>
+
+      <label class="rename-label" for="spa-renameInput">New nickname</label>
+      <input type="text" id="spa-renameInput" class="rename-input" placeholder="e.g. さくら🔥★ or (◕‿◕)" autocomplete="off">
+
+      <div class="rename-meta">
+        <span class="rename-hint">Supports any language, Japanese, emojis &amp; symbols</span>
+        <span id="spa-renameCount" class="rename-count">0 / 15</span>
+      </div>
+
+      <div class="rename-preview">
+        <span class="rename-preview-label">Preview:</span>
+        <strong id="spa-renamePreview">-</strong>
+      </div>
+
+      <div id="spa-renameModalErr" class="rename-err"></div>
+
+      <div class="rename-actions">
+        <button type="button" id="spa-renameCancel" class="btn btn-rename-cancel">Cancel</button>
+        <button type="button" id="spa-renameSave" class="btn btn-rename-save">Save Nickname</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paid Feature / Contact Admin Modal -->
+  <div id="spa-paidModal" class="rename-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="paidModalTitle">
+    <div class="rename-dialog paid-dialog">
+      <div class="rename-header">
+        <h3 id="paidModalTitle"><i class="fa fa-lock paid-lock-icon"></i> Paid Feature</h3>
+        <button type="button" id="spa-paidClose" class="rename-close" aria-label="Close">&times;</button>
+      </div>
+      <p class="paid-desc" id="spa-paidDesc">
+        This feature is a paid features. Contact or send a direct message to the admin to unlock it for your account.
+      </p>
+      <div class="paid-note">
+        <i class="fa-brands fa-discord"></i>
+        <span>DM Discord admin <strong>@flxryns</strong> and include your Bubble.am username.</span>
+      </div>
+      <div id="spa-copyMsg" class="paid-copy-msg"></div>
+      <div class="rename-actions">
+        <button type="button" id="spa-paidCancel" class="btn btn-rename-cancel">Close</button>
+        <a href="https://discord.com/app" target="_blank" rel="noopener" id="spa-contactAdminBtn" class="btn btn-contact-admin">
+          <i class="fa-brands fa-discord"></i> DM @flxryns
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Demo state switcher (preview unlocked vs locked/paid states) -->
+  <div class="demo-bar" aria-label="Preview state controls">
+    <span>Preview state:</span>
+    <button type="button" id="demoToggleChatBg">Chat BG: Enabled</button>
+    <button type="button" id="demoToggleRename">Renames: 2 left</button>
+  </div>
+
+  <script src="account.js"></script>
+</body>
+</html>
