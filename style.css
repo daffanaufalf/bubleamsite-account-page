@@ -102,7 +102,7 @@ body {
 }
 .chat p {
   position: relative;
-  z-index: 1;              /* text above GIF background */
+  z-index: 2;              /* text above GIF and chat emoji effects */
   font-family: Arial, sans-serif;
   font-size: 13px;
   line-height: 1.35;
@@ -147,35 +147,49 @@ body {
   display: inline;
 }
 
-/* Snow effect masked inside the nickname text */
-.chat .nick.snow {
-  background-color: var(--nick-color, #ff1aa8);
-  background-image: var(--snow-bg);
-  background-size: 24px 24px, 32px 32px, 20px 20px;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent;
-  animation: textSnowFall 10s linear infinite;
+/* Chat-wide emoji effects (Snow, Fire, Snow & Fire) — TikTok Live floating heart style */
+.chat-fx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
 }
-@keyframes textSnowFall {
-  from { background-position: 0 0, 0 0, 0 0; }
-  to   { background-position: 24px 72px, -32px 64px, 0 40px; }
+.chat-fx-particle {
+  position: absolute;
+  bottom: -14px;
+  left: var(--x);
+  font-size: var(--s);
+  line-height: 1;
+  user-select: none;
+  opacity: 0;
+  animation: chatTikTokFloat var(--d) ease-out var(--delay) infinite;
 }
-
-/* Fire effect masked inside the nickname text */
-.chat .nick.fire {
-  background-image: var(--fire-bg), linear-gradient(to top, #fff6a8 0%, #ffb300 32%, #ff4500 70%, #b30000 100%);
-  background-size: 24px 24px, 32px 32px, 100% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent;
-  animation: textFireRise 6s linear infinite;
-}
-@keyframes textFireRise {
-  from { background-position: 0 0, 0 0, 0 0; }
-  to   { background-position: 24px -72px, -32px -64px, 0 0; }
+@keyframes chatTikTokFloat {
+  0% {
+    transform: translate(0, 0) scale(0.2) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    transform: translate(var(--sway1), -14px) scale(1.18) rotate(var(--r1));
+    opacity: var(--o);
+  }
+  28% {
+    transform: translate(var(--sway2), -30px) scale(0.96) rotate(var(--r2));
+    opacity: var(--o);
+  }
+  52% {
+    transform: translate(var(--sway1), -52px) scale(1) rotate(var(--r1));
+    opacity: var(--o);
+  }
+  78% {
+    transform: translate(var(--sway2), -76px) scale(0.88) rotate(var(--r2));
+    opacity: calc(var(--o) * 0.65);
+  }
+  100% {
+    transform: translate(var(--sway1), -98px) scale(0.6) rotate(0deg);
+    opacity: 0;
+  }
 }
 
 /* 69 Kilovolt — letters crackle with staggered electric discharge flashes */
@@ -336,8 +350,7 @@ body {
   .fx-glitch,
   .fx-glitch::before,
   .fx-glitch::after,
-  .chat .nick.snow,
-  .chat .nick.fire {
+  .chat-fx-particle {
     animation: none;
   }
 }
