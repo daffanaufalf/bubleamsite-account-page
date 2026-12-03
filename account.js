@@ -193,23 +193,65 @@ function splitGraphemes(str) {
     : Array.from(str);
 }
 
+// Sample taken / unavailable nicknames (case-insensitive)
+const TAKEN_NICKS = ["Zabu", "Amruflxryns", "Pacong", "Admin", "Bubble", "さくら🔥"];
+function isNickTaken(name) {
+  const norm = name.trim().toLowerCase();
+  if (!norm || norm === user.username.toLowerCase()) return false;
+  return TAKEN_NICKS.some((t) => t.toLowerCase() === norm);
+}
+
 // Change nick modal interactions (allows all Unicode: Japanese, emojis, symbols, mixed)
 const renameModal = document.getElementById("spa-renameModal");
 const renameInput = document.getElementById("spa-renameInput");
 const renameSub = document.getElementById("spa-renameSub");
 const renameCount = document.getElementById("spa-renameCount");
 const renamePreview = document.getElementById("spa-renamePreview");
-const renameModalErr = document.getElementById("spa-renameModalErr");
+const renameStatus = document.getElementById("spa-renameStatus");
+const renameSaveBtn = document.getElementById("spa-renameSave");
 const renameMsg = document.getElementById("spa-renameMsg");
+
+function setRenameStatus(kind, html) {
+  renameStatus.className = "rename-status" + (kind ? ` is-${kind}` : "");
+  renameStatus.innerHTML = html || "";
+}
 
 function updateRenamePreview() {
   const raw = renameInput.value;
+  const trimmed = raw.trim();
   const chars = splitGraphemes(raw);
+  const trimmedLen = splitGraphemes(trimmed).length;
   renameCount.innerText = `${chars.length} / ${MAX_NICK_LEN}`;
   renameCount.classList.toggle("over", chars.length > MAX_NICK_LEN);
   const tag = user.guild && user.guild.tag ? `${user.guild.tag} ` : "";
-  renamePreview.innerText = tag + (raw.trim() || "...");
+  renamePreview.innerText = tag + (trimmed || "...");
   renamePreview.style.color = user.color || "#ff1aa8";
+
+  renameInput.classList.remove("is-invalid", "is-valid");
+  renameSaveBtn.disabled = false;
+
+  if (!trimmed) {
+    setRenameStatus("", "");
+    return;
+  }
+  if (trimmedLen > MAX_NICK_LEN) {
+    renameInput.classList.add("is-invalid");
+    renameSaveBtn.disabled = true;
+    setRenameStatus("error", `<i class="fa fa-circle-exclamation"></i> Maximum ${MAX_NICK_LEN} characters allowed.`);
+    return;
+  }
+  if (isNickTaken(trimmed)) {
+    renameInput.classList.add("is-invalid");
+    renameSaveBtn.disabled = true;
+    setRenameStatus("error", `<i class="fa fa-circle-xmark"></i> This nickname is already taken or not available.`);
+    return;
+  }
+  if (trimmed.toLowerCase() === user.username.toLowerCase()) {
+    setRenameStatus("", "");
+    return;
+  }
+  renameInput.classList.add("is-valid");
+  setRenameStatus("ok", `<i class="fa fa-circle-check"></i> Nickname is available!`);
 }
 
 // Paid Feature / Contact Admin modal
@@ -277,7 +319,7 @@ function openRenameModal() {
   }
   renameSub.innerText = `You have ${left} nickname ${left === 1 ? "change" : "changes"} remaining.`;
   renameInput.value = user.username;
-  renameModalErr.innerText = "";
+  setRenameStatus("", "");
   updateRenamePreview();
   renameModal.hidden = false;
   renameInput.focus();
@@ -286,7 +328,8 @@ function openRenameModal() {
 
 function closeRenameModal() {
   renameModal.hidden = true;
-  renameModalErr.innerText = "";
+  renameInput.classList.remove("is-invalid", "is-valid");
+  setRenameStatus("", "");
 }
 
 document.getElementById("spa-renameBtn").addEventListener("click", openRenameModal);
@@ -295,20 +338,25 @@ document.getElementById("spa-renameCancel").addEventListener("click", closeRenam
 renameModal.addEventListener("click", (e) => {
   if (e.target === renameModal) closeRenameModal();
 });
-renameInput.addEventListener("input", () => {
-  renameModalErr.innerText = "";
-  updateRenamePreview();
-});
+renameInput.addEventListener("input", updateRenamePreview);
 
 function saveRename() {
   const next = renameInput.value.trim();
   const len = splitGraphemes(next).length;
   if (!next) {
-    renameModalErr.innerText = "Nickname cannot be empty.";
+    renameInput.classList.add("is-invalid");
+    setRenameStatus("error", `<i class="fa fa-circle-exclamation"></i> Nickname cannot be empty.`);
     return;
   }
   if (len > MAX_NICK_LEN) {
-    renameModalErr.innerText = `Maximum ${MAX_NICK_LEN} characters allowed.`;
+    renameInput.classList.add("is-invalid");
+    setRenameStatus("error", `<i class="fa fa-circle-exclamation"></i> Maximum ${MAX_NICK_LEN} characters allowed.`);
+    return;
+  }
+  if (isNickTaken(next)) {
+    renameInput.classList.add("is-invalid");
+    renameSaveBtn.disabled = true;
+    setRenameStatus("error", `<i class="fa fa-circle-xmark"></i> This nickname is already taken or not available.`);
     return;
   }
   if (next === user.username) {
@@ -316,7 +364,7 @@ function saveRename() {
     return;
   }
   if ((user.renames_left ?? 0) <= 0) {
-    renameModalErr.innerText = "No nickname changes left.";
+    setRenameStatus("error", `<i class="fa fa-circle-exclamation"></i> No nickname changes left.`);
     return;
   }
   user.username = next;
@@ -329,7 +377,7 @@ function saveRename() {
   setTimeout(() => { renameMsg.innerText = ""; }, 2000);
 }
 
-document.getElementById("spa-renameSave").addEventListener("click", saveRename);
+renameSaveBtn.addEventListener("click", saveRename);
 renameInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") saveRename();
   if (e.key === "Escape") closeRenameModal();

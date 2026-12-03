@@ -234,6 +234,14 @@ a:hover {
   border-color: #66afe9;
   box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 8px rgba(102, 175, 233, 0.6);
 }
+.rename-input.is-invalid {
+  border-color: #d9534f;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px rgba(217, 83, 79, 0.35);
+}
+.rename-input.is-valid {
+  border-color: #3c763d;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 6px rgba(60, 118, 61, 0.3);
+}
 .rename-meta {
   display: flex;
   align-items: center;
@@ -269,11 +277,24 @@ a:hover {
   color: #aaa;
   flex: none;
 }
-.rename-err {
-  min-height: 16px;
-  margin-top: 6px;
+.rename-status {
+  min-height: 18px;
+  margin-top: 8px;
   font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.rename-status.is-error {
   color: #d9534f;
+}
+.rename-status.is-ok {
+  color: #2e7d32;
+}
+.btn-rename-save:disabled {
+  background: #9dbbd6;
+  border-color: #91b2cf;
+  cursor: not-allowed;
 }
 .rename-actions {
   display: flex;
