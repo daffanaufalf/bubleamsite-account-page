@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bubble.am – Chat Playground</title>
+  <link rel="stylesheet" href="chat-effects.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      height: 100vh;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      color: #ffffff;
+      /* Dark grid background matching the in-game canvas */
+      background-color: #111111;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 32px 32px;
+      position: relative;
+    }
+
+    /* Chat container at bottom-left */
+    .chat-container {
+      position: fixed;
+      left: 10px;
+      bottom: 10px;
+      width: 350px;
+      max-width: calc(100vw - 20px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 100;
+    }
+
+    /* Chat message list */
+    .chat-messages {
+      max-height: 280px;
+      width: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px 2px;
+      scrollbar-width: none;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chat-line {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .chat-line-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Default & system nicknames */
+    .nick-normal {
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #e2e8f0;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+    }
+
+    .nick-system {
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #f87171;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+    }
+
+    .msg-text {
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      color: #f8fafc;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+    }
+
+    /* In-game chat input bar (matches Bubble.am #chat_textbox) */
+    .chat-input-wrap {
+      display: block;
+    }
+
+    .chat-input {
+      display: block;
+      width: 300px;
+      height: 30px;
+      padding: 6px 12px;
+      background: rgba(155, 155, 155, 0.3);
+      border: none;
+      border-radius: 0;
+      outline: none;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      transition: background 0.12s ease;
+    }
+
+    .chat-input:focus {
+      background: rgba(155, 155, 155, 0.44);
+    }
+
+    .chat-input::placeholder {
+      color: rgba(255, 255, 255, 0.36);
+    }
+
+    /* Top-right controls & connected account status */
+    .demo-controls {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 260px;
+      background: rgba(20, 20, 20, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+    }
+
+    .demo-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .demo-status {
+      font-size: 11px;
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: #cbd5e1;
+    }
+
+    .demo-status strong {
+      color: #ffffff;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .status-pill.on {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+    }
+
+    .status-pill.locked {
+      background: rgba(248, 113, 113, 0.2);
+      color: #fca5a5;
+    }
+
+    .demo-controls label {
+      color: #94a3b8;
+      font-size: 11px;
+    }
+
+    .demo-controls select {
+      background: #1e1e1e;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 5px 7px;
+      border-radius: 4px;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+    }
+
+    .demo-links {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .demo-link {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+    }
+
+    .demo-link:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .demo-link.primary {
+      background: #337ab7;
+      border-color: #2e6da4;
+      color: #ffffff;
+    }
+
+    .demo-link.primary:hover {
+      background: #286090;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Connected Account & Chat Effect Controls -->
+  <div class="demo-controls">
+    <div class="demo-title">
+      <span>Chat Playground</span>
+      <span id="fxStatusPill" class="status-pill on">Active</span>
+    </div>
+
+    <div class="demo-status">
+      <div>Account: <strong id="activeAccount">-</strong></div>
+      <div>Effect: <strong id="activeEffect">None</strong></div>
+    </div>
+
+    <label for="nickSelect">Send message as:</label>
+    <select id="nickSelect"></select>
+
+    <div class="demo-links">
+      <a href="./account.html" class="demo-link">Account</a>
+      <a href="./index.html" id="editEffectLink" class="demo-link primary">Edit Effect</a>
+    </div>
+  </div>
+
+  <!-- Bottom-Left Chat Box -->
+  <div class="chat-container">
+    <div id="chatMessages" class="chat-messages"></div>
+
+    <form id="chatForm" class="chat-input-wrap">
+      <input
+        id="chatInput"
+        class="chat-input"
+        type="text"
+        placeholder="Press enter to chat!"
+        maxlength="200"
+        autocomplete="off"
+      />
+    </form>
+  </div>
+
+  <script>
+    const ACCOUNT_KEY = "bubbleam.account.demo";
+    const CHAT_FX_KEY = "bubbleam.chatBg.v2";
+
+    const DEFAULT_ACCOUNT = {
+      username: "Safiraa",
+      can_chat_bg: true,
+      guild: { tag: "[CMG]" }
+    };
+
+    const DEFAULT_CHAT_FX = {
+      nameColor: "#ff1aa8",
+      textColor: "#ffffff",
+      nameGlow: false,
+      nameEffect: "voltage",
+      textGlow: false,
+      badge: ""
+    };
+
+    const EFFECT_LABELS = {
+      "": "None",
+      "snow": "Snow",
+      "fire": "Fire",
+      "snow-fire": "Snow & Fire",
+      "voltage": "Kilovolt",
+      "sliced": "Bisect",
+      "glitch": "Glitch",
+      "rainbow-sparkle": "Rainbow Sparkle",
+      "rainbow-sparkle-sync": "Rainbow Sparkle (Sync)"
+    };
+
+    const chatMessages = document.getElementById("chatMessages");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const nickSelect = document.getElementById("nickSelect");
+    const activeAccountEl = document.getElementById("activeAccount");
+    const activeEffectEl = document.getElementById("activeEffect");
+    const fxStatusPill = document.getElementById("fxStatusPill");
+    const editEffectLink = document.getElementById("editEffectLink");
+
+    const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
+      ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+      : null;
+
+    function splitGraphemes(str) {
+      return segmenter
+        ? Array.from(segmenter.segment(str), (s) => s.segment)
+        : Array.from(str);
+    }
+
+    function loadAccount() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(ACCOUNT_KEY));
+        return raw ? { ...DEFAULT_ACCOUNT, ...raw } : structuredClone(DEFAULT_ACCOUNT);
+      } catch {
+        return structuredClone(DEFAULT_ACCOUNT);
+      }
+    }
+
+    function loadChatFx() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CHAT_FX_KEY));
+        return raw ? { ...DEFAULT_CHAT_FX, ...raw } : structuredClone(DEFAULT_CHAT_FX);
+      } catch {
+        return structuredClone(DEFAULT_CHAT_FX);
+      }
+    }
+
+    function getAccountDisplayName(acc) {
+      const tag = acc.guild && acc.guild.tag ? `${acc.guild.tag} ` : "";
+      return tag + (acc.username || "Player");
+    }
+
+    const glow = (color, on) =>
+      on ? `0 0 4px ${color}, 0 0 8px ${color}, 0 0 14px ${color}` : "1px 1px 2px rgba(0, 0, 0, 0.9)";
+
+    function spawnLineParticles(layer, kind, count) {
+      const emoji = kind === "snow" ? "❄️" : "🔥";
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = `chat-fx-particle ${kind}`;
+        el.textContent = emoji;
+        const dur = 2.4 + Math.random() * 1.8;
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        const sway = 8 + Math.random() * 10;
+        const tilt = 10 + Math.random() * 12;
+        el.style.setProperty("--x", (4 + Math.random() * 88).toFixed(1) + "%");
+        el.style.setProperty("--s", (10 + Math.random() * 5).toFixed(1) + "px");
+        el.style.setProperty("--d", dur.toFixed(2) + "s");
+        el.style.setProperty("--delay", (-Math.random() * dur).toFixed(2) + "s");
+        el.style.setProperty("--sway1", (dir * sway).toFixed(1) + "px");
+        el.style.setProperty("--sway2", (-dir * sway).toFixed(1) + "px");
+        el.style.setProperty("--r1", (dir * tilt).toFixed(0) + "deg");
+        el.style.setProperty("--r2", (-dir * tilt).toFixed(0) + "deg");
+        el.style.setProperty("--o", (0.7 + Math.random() * 0.3).toFixed(2));
+        layer.appendChild(el);
+      }
+    }
+
+    let rainbowLineIndex = 0;
+
+    function spawnLineSparkles(layer, count, isSync = false) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        const isStar = i % 3 === 0;
+        el.className = "chat-fx-sparkle" + (isStar ? " star" : "") + (isSync ? " sync-twinkle" : "");
+        if (isStar) el.textContent = "✦";
+        const dur = isSync ? 3 : (1.1 + Math.random() * 1.4);
+        el.style.setProperty("--x", (2 + Math.random() * 94).toFixed(1) + "%");
+        el.style.setProperty("--y", (10 + Math.random() * 72).toFixed(1) + "%");
+        el.style.setProperty("--sz", isStar ? (4 + Math.random() * 2.5).toFixed(1) + "px" : (1.2 + Math.random() * 1.0).toFixed(1) + "px");
+        el.style.setProperty("--d", dur.toFixed(2) + "s");
+        el.style.setProperty("--delay", (-Math.random() * dur).toFixed(2) + "s");
+        layer.appendChild(el);
+      }
+    }
+
+    function buildStyledUserLine(line, fullName, message, fx) {
+      const effect = fx.nameEffect || "";
+      const hasVolt = effect === "voltage";
+      const hasSliced = effect === "sliced";
+      const hasGlitch = effect === "glitch";
+      const hasRainbow = effect === "rainbow-sparkle";
+      const hasRainbowSync = effect === "rainbow-sparkle-sync";
+      const isAnyRainbow = hasRainbow || hasRainbowSync;
+      const useDropShadow = hasVolt || hasSliced || hasGlitch;
+
+      if (effect === "snow" || effect === "fire" || effect === "snow-fire" || isAnyRainbow) {
+        const fxLayer = document.createElement("div");
+        fxLayer.className = isAnyRainbow ? "chat-fx-layer sparkle-top" : "chat-fx-layer";
+        fxLayer.setAttribute("aria-hidden", "true");
+        if (effect === "snow") spawnLineParticles(fxLayer, "snow", 10);
+        else if (effect === "fire") spawnLineParticles(fxLayer, "fire", 10);
+        else if (effect === "snow-fire") {
+          spawnLineParticles(fxLayer, "snow", 7);
+          spawnLineParticles(fxLayer, "fire", 7);
+        } else if (hasRainbow) {
+          spawnLineSparkles(fxLayer, 28, false);
+        } else if (hasRainbowSync) {
+          spawnLineSparkles(fxLayer, 32, true);
+        }
+        line.appendChild(fxLayer);
+      }
+
+      if (hasRainbow) {
+        const phaseOffset = (rainbowLineIndex++ * -0.75).toFixed(2) + "s";
+        line.style.setProperty("--rb-delay", phaseOffset);
+      } else if (hasRainbowSync) {
+        // Lock all synced rainbow lines to the same global 18s clock
+        const syncDelay = (-((Date.now() % 18000) / 1000)).toFixed(2) + "s";
+        line.classList.add("fx-rainbow-sync-bg");
+        line.style.setProperty("--rb-sync-delay", syncDelay);
+      }
+
+      const content = document.createElement("span");
+      content.className = "chat-line-content";
+
+      const nickSpan = document.createElement("span");
+      nickSpan.className = "nick";
+      if (hasVolt) nickSpan.classList.add("fx-voltage");
+      if (hasSliced) nickSpan.classList.add("fx-sliced");
+      if (hasGlitch) nickSpan.classList.add("fx-glitch");
+      if (hasRainbow) nickSpan.classList.add("fx-rainbow");
+      if (hasRainbowSync) nickSpan.classList.add("fx-rainbow-sync");
+      nickSpan.setAttribute("data-text", fullName);
+      nickSpan.setAttribute("aria-label", fullName);
+      nickSpan.style.setProperty("--ink", fx.nameColor);
+      if (!isAnyRainbow) {
+        nickSpan.style.color = fx.nameColor;
+        nickSpan.style.textShadow = useDropShadow ? "none" : glow(fx.nameColor, fx.nameGlow);
+      }
+      nickSpan.style.filter = (useDropShadow && fx.nameGlow)
+        ? `drop-shadow(0 0 3px ${fx.nameColor}) drop-shadow(0 0 7px ${fx.nameColor})`
+        : (isAnyRainbow && fx.nameGlow ? "brightness(1.15) drop-shadow(0 0 5px currentColor)" : "none");
+
+      splitGraphemes(fullName).forEach((ch, i) => {
+        const b = document.createElement("b");
+        b.setAttribute("aria-hidden", "true");
+        b.style.setProperty("--i", i);
+        b.textContent = ch === " " ? "\u00a0" : ch;
+        nickSpan.appendChild(b);
+      });
+      content.appendChild(nickSpan);
+
+      if (fx.badge) {
+        const img = document.createElement("img");
+        img.className = "chat-badge";
+        img.src = fx.badge;
+        img.alt = "";
+        content.appendChild(img);
+      }
+
+      const msgSpan = document.createElement("span");
+      msgSpan.className = "msg-text" + (hasRainbow ? " fx-rainbow-text" : "") + (hasRainbowSync ? " fx-rainbow-sync-text" : "");
+      msgSpan.textContent = `: ${message}`;
+      if (!isAnyRainbow) {
+        msgSpan.style.color = fx.textColor;
+        msgSpan.style.textShadow = glow(fx.textColor, fx.textGlow);
+      } else if (fx.textGlow) {
+        msgSpan.style.filter = "brightness(1.15) drop-shadow(0 0 5px currentColor)";
+      }
+      content.appendChild(msgSpan);
+
+      line.appendChild(content);
+    }
+
+    function addChatMessage(sender, message, opts = {}) {
+      const { isSystem = false, isAccountUser = false } = opts;
+      const line = document.createElement("div");
+      line.className = "chat-line";
+
+      const acc = loadAccount();
+      const fx = loadChatFx();
+
+      if (isAccountUser && acc.can_chat_bg) {
+        buildStyledUserLine(line, sender, message, fx);
+      } else {
+        const content = document.createElement("span");
+        content.className = "chat-line-content";
+
+        const nickSpan = document.createElement("span");
+        nickSpan.className = isSystem ? "nick-system" : "nick-normal";
+        nickSpan.textContent = sender;
+
+        const msgSpan = document.createElement("span");
+        msgSpan.className = "msg-text";
+        msgSpan.textContent = `: ${message}`;
+
+        content.appendChild(nickSpan);
+        content.appendChild(msgSpan);
+        line.appendChild(content);
+      }
+
+      chatMessages.appendChild(line);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function refreshControls() {
+      const acc = loadAccount();
+      const fx = loadChatFx();
+      const fullName = getAccountDisplayName(acc);
+      const prevValue = nickSelect.value;
+
+      activeAccountEl.textContent = fullName;
+      if (acc.can_chat_bg) {
+        const label = EFFECT_LABELS[fx.nameEffect || ""] || fx.nameEffect;
+        activeEffectEl.textContent = fx.badge ? `${label} + Badge` : label;
+        fxStatusPill.textContent = "Enabled";
+        fxStatusPill.className = "status-pill on";
+        editEffectLink.href = "./index.html";
+        editEffectLink.textContent = "Edit Effect";
+      } else {
+        activeEffectEl.textContent = "Locked (Paid Feature)";
+        fxStatusPill.textContent = "Locked";
+        fxStatusPill.className = "status-pill locked";
+        editEffectLink.href = "./account.html";
+        editEffectLink.textContent = "Unlock";
+      }
+
+      nickSelect.replaceChildren();
+      const options = [
+        { value: "__account__", label: `${fullName} (You)` },
+        { value: "[MDBS] MEDAN BERKUASA", label: "[MDBS] MEDAN BERKUASA (Normal)" },
+        { value: "Title Fight", label: "Title Fight (Normal)" }
+      ];
+      options.forEach((o) => {
+        const opt = document.createElement("option");
+        opt.value = o.value;
+        opt.textContent = o.label;
+        nickSelect.appendChild(opt);
+      });
+      if (options.some((o) => o.value === prevValue)) {
+        nickSelect.value = prevValue;
+      }
+    }
+
+    function seedInitialChat() {
+      chatMessages.replaceChildren();
+      const acc = loadAccount();
+      const fullName = getAccountDisplayName(acc);
+      addChatMessage("Leon Cromwell", "Remember, this server auto restarts after 6 hours uptime!", { isSystem: true });
+      addChatMessage("[MDBS] MEDAN BERKUASA", "Lag");
+      addChatMessage(fullName, "Testing my custom chat effect!", { isAccountUser: true });
+    }
+
+    refreshControls();
+    seedInitialChat();
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (text) {
+        if (nickSelect.value === "__account__") {
+          const acc = loadAccount();
+          addChatMessage(getAccountDisplayName(acc), text, { isAccountUser: true });
+        } else {
+          addChatMessage(nickSelect.value, text);
+        }
+        chatInput.value = "";
+      }
+      chatInput.blur();
+    });
+
+    // In-game feel: press Enter anywhere to focus chat, Escape to cancel
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && document.activeElement !== chatInput) {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === "SELECT" || tag === "A" || tag === "BUTTON") return;
+        e.preventDefault();
+        chatInput.focus();
+      } else if (e.key === "Escape" && document.activeElement === chatInput) {
+        chatInput.blur();
+      }
+    });
+
+    // Live sync if account or chat effect changes in another tab
+    window.addEventListener("storage", (e) => {
+      if (e.key === ACCOUNT_KEY || e.key === CHAT_FX_KEY) {
+        refreshControls();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -23,8 +23,8 @@ const defaultUser = {
   skin2: "",
   guild: {
     id: 1,
-    name: "CMG",
-    tag: "[CMG]",
+    name: "CIPINANG MUKE GILE",
+    tag: "[CIPINANG MUKE GILE]",
     skin: "assets/Sword.png"
   },
   last_login: new Date().toISOString()
@@ -75,15 +75,15 @@ function renderAccount() {
   const canChatBg = !!user.can_chat_bg;
   chatBgBtn.classList.toggle("is-locked", !canChatBg);
   chatBgBtn.innerHTML = canChatBg
-    ? `Set Background Chat`
-    : `<i class="fa fa-lock"></i> Set Background Chat <span class="lock-tag">Paid</span>`;
+    ? `Set Chat Effect`
+    : `<i class="fa fa-lock"></i> Set Chat Effect <span class="lock-tag">Paid</span>`;
   chatBgBtn.title = canChatBg
-    ? "Customize your chat background"
+    ? "Customize your chat text effect"
     : "Paid feature — DM admin to unlock";
 
   const demoChatBtn = document.getElementById("demoToggleChatBg");
   const demoRenameBtn = document.getElementById("demoToggleRename");
-  if (demoChatBtn) demoChatBtn.innerText = canChatBg ? "Chat BG: Enabled" : "Chat BG: Locked";
+  if (demoChatBtn) demoChatBtn.innerText = canChatBg ? "Chat Effect: Enabled" : "Chat Effect: Locked";
   if (demoRenameBtn) demoRenameBtn.innerText = `Renames: ${left} left`;
   document.getElementById("spa-accEmail").innerHTML = user.email
     ? `<a href="mailto:${user.email}">${user.email}</a>`
@@ -265,9 +265,9 @@ function openPaidModal(feature) {
     paidDesc.innerText =
       "You have no nickname changes available. Changing your nickname is a paid features — contact or send a DM to the admin to purchase rename credits.";
   } else {
-    paidTitle.innerHTML = `<i class="fa fa-lock paid-lock-icon"></i> Set Background Chat`;
+    paidTitle.innerHTML = `<i class="fa fa-lock paid-lock-icon"></i> Set Chat Effect`;
     paidDesc.innerText =
-      "Custom Chat Background is a paid features and is not enabled on your account yet. Contact or send a DM to the admin to unlock it.";
+      "Custom Chat Effect is a paid feature and is not enabled on your account yet. Contact or send a DM to the admin to unlock it.";
   }
   paidModal.hidden = false;
 }

@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bubble.am – Edit Chat Background</title>
+  <title>Bubble.am – Edit Chat Effect</title>
+  <link rel="stylesheet" href="chat-effects.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -52,14 +53,13 @@
         <span class="sep">›</span>
         <a href="./account.html">Account</a>
         <span class="sep">›</span>
-        <span class="current">Edit Chat Background</span>
+        <span class="current">Edit Chat Effect</span>
       </nav>
 
-      <h1 id="modal-title">Edit Chat Background</h1>
+      <h1 id="modal-title">Edit Chat Effect</h1>
 
       <div class="preview" id="preview">
         <div class="chat" id="chat">
-          <div class="gif-layer" id="gifLayer"></div>
           <div class="chat-fx-layer" id="chatFxLayer" aria-hidden="true"></div>
           <p><span id="chatName" class="nick fx-voltage" data-text="[CMG] Safiraa" role="img" aria-label="[CMG] Safiraa"><b aria-hidden="true" style="--i:0">[</b><b aria-hidden="true" style="--i:1">C</b><b aria-hidden="true" style="--i:2">M</b><b aria-hidden="true" style="--i:3">G</b><b aria-hidden="true" style="--i:4">]</b><b aria-hidden="true" style="--i:5">&nbsp;</b><b aria-hidden="true" style="--i:6">S</b><b aria-hidden="true" style="--i:7">a</b><b aria-hidden="true" style="--i:8">f</b><b aria-hidden="true" style="--i:9">i</b><b aria-hidden="true" style="--i:10">r</b><b aria-hidden="true" style="--i:11">a</b><b aria-hidden="true" style="--i:12">a</b></span> <img class="badge" id="chatBadge" alt="" hidden> <span id="chatText">_______________________ _______________________________________________________</span></p>
         </div>
@@ -81,15 +81,19 @@
             <label class="glow" title="Glow"><input type="checkbox" id="inTextGlow"> Glow</label>
           </div>
         </div>
-        <div class="badges" id="nameEffects" role="radiogroup" aria-label="Nickname effect">
-          <span class="badges-label">Effect</span>
-          <button type="button" class="badge-opt" data-effect="">None</button>
-          <button type="button" class="badge-opt" data-effect="snow">Snow</button>
-          <button type="button" class="badge-opt" data-effect="fire">Fire</button>
-          <button type="button" class="badge-opt" data-effect="snow-fire">Snow &amp; Fire</button>
-          <button type="button" class="badge-opt" data-effect="voltage">Kilovolt</button>
-          <button type="button" class="badge-opt" data-effect="sliced">Bisect</button>
-          <button type="button" class="badge-opt" data-effect="glitch">Glitch</button>
+        <div class="field-row">
+          <label class="badges-label" for="inNameEffect">Effect</label>
+          <select id="inNameEffect" class="select-field" aria-label="Nickname effect">
+            <option value="">None</option>
+            <option value="snow">Snow</option>
+            <option value="fire">Fire</option>
+            <option value="snow-fire">Snow &amp; Fire</option>
+            <option value="voltage">Kilovolt</option>
+            <option value="sliced">Bisect</option>
+            <option value="glitch">Glitch</option>
+            <option value="rainbow-sparkle">Rainbow Sparkle</option>
+            <option value="rainbow-sparkle-sync">Rainbow Sparkle (Sync)</option>
+          </select>
         </div>
         <div class="badges" role="radiogroup" aria-label="Badge">
           <span class="badges-label">Badge</span>
@@ -98,14 +102,10 @@
           <button type="button" class="badge-opt" data-badge="assets/verified.png" title="Verified"><img src="assets/verified.png" alt="Verified badge"></button>
           <button type="button" class="badge-opt" data-badge="assets/Sword.png" title="Sword"><img src="assets/Sword.png" alt="Sword badge"></button>
         </div>
-        <div class="gif-actions">
-          <label class="gif-btn">+ Add GIF <small>(max 800KB)</small><input type="file" id="inGif" accept="image/gif,image/*" multiple hidden></label>
-          <button type="button" class="gif-btn gif-remove" id="btnRemoveGif" hidden>Remove GIF</button>
-        </div>
-        <p class="hint">Drag a GIF to move it, drag its corner to resize. It stays inside the chat box. Double-click to remove.</p>
       </form>
 
       <button class="btn primary" id="btnPrimary" type="button">Edit</button>
+      <a class="btn playground" href="./chat-playground.html">Test in Chat Playground</a>
       <button class="btn secondary" id="btnCancel" type="button">Cancel</button>
     </section>
   </main>

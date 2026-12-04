@@ -1,0 +1,348 @@
+/* Shared Chat Text & Emoji Effects (used by index.html & chat-playground.html) */
+
+/* Colour tokens — override to re-skin the effect:
+   --ink    main text colour (defaults to currentColor)
+   --ink-2  primary accent   --ink-3  secondary accent */
+:root { --ink: currentColor; --ink-2: #FF4FD8; --ink-3: #4FF8FF; }
+
+.nick {
+  position: relative;
+  display: inline-block;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #ff1aa8;
+}
+.nick b {
+  font-weight: inherit;
+  display: inline;
+}
+.chat-badge {
+  height: 1.15em;
+  width: auto;
+  vertical-align: -0.2em;
+  margin: 0 3px;
+}
+.chat-badge[hidden] { display: none; }
+
+/* Chat-wide emoji effects (Snow, Fire, Snow & Fire) — TikTok Live floating heart style */
+.chat-fx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.chat-fx-particle {
+  position: absolute;
+  bottom: -14px;
+  left: var(--x);
+  font-size: var(--s);
+  line-height: 1;
+  user-select: none;
+  opacity: 0;
+  animation: chatTikTokFloat var(--d) ease-out var(--delay) infinite;
+}
+@keyframes chatTikTokFloat {
+  0% {
+    transform: translate(0, 0) scale(0.2) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    transform: translate(var(--sway1), -14px) scale(1.18) rotate(var(--r1));
+    opacity: var(--o);
+  }
+  28% {
+    transform: translate(var(--sway2), -30px) scale(0.96) rotate(var(--r2));
+    opacity: var(--o);
+  }
+  52% {
+    transform: translate(var(--sway1), -52px) scale(1) rotate(var(--r1));
+    opacity: var(--o);
+  }
+  78% {
+    transform: translate(var(--sway2), -76px) scale(0.88) rotate(var(--r2));
+    opacity: calc(var(--o) * 0.65);
+  }
+  100% {
+    transform: translate(var(--sway1), -98px) scale(0.6) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+/* 69 Kilovolt — letters crackle with staggered electric discharge flashes */
+.fx-voltage {
+  font: 600 15px/1.35 Arial, sans-serif;
+  letter-spacing: normal;
+  color: var(--ink);
+  display: inline-flex;
+}
+.fx-voltage b {
+  font-weight: inherit;
+  display: inline-block;
+  animation: fx-voltage 2.6s steps(1) infinite;
+  animation-delay: calc(var(--i) * .08s);
+}
+@keyframes fx-voltage {
+  0%, 100% {
+    transform: none;
+    color: var(--ink);
+    text-shadow: none;
+    filter: brightness(1);
+  }
+  7% {
+    transform: translate(1px, -1px) skewX(-10deg);
+    color: #fff;
+    text-shadow:
+      0 0 4px #fff,
+      0 0 14px var(--ink-3),
+      2px 0 0 var(--ink-2),
+     -2px 0 0 var(--ink-3);
+    filter: brightness(1.85);
+  }
+  9% {
+    transform: translate(-1px, 1px) skewX(8deg);
+    color: var(--ink-3);
+    text-shadow:
+      0 0 10px var(--ink-3),
+      0 0 22px color-mix(in srgb, var(--ink-3) 70%, transparent);
+  }
+  11%, 48% {
+    transform: none;
+    color: var(--ink);
+    text-shadow: none;
+    filter: brightness(1);
+  }
+  61% {
+    transform: translate(0, -1px) skewX(4deg);
+    color: #fff;
+    text-shadow:
+      0 0 6px var(--ink-2),
+      0 0 18px var(--ink-2),
+     -1px 0 0 var(--ink-3);
+    filter: brightness(1.6);
+  }
+  63% {
+    transform: none;
+    color: var(--ink);
+    text-shadow: none;
+    filter: brightness(1);
+  }
+}
+
+/* 09 Bisect — the word is sliced horizontally; halves drift apart and re-align */
+.fx-sliced {
+  position: relative;
+  font: 600 15px/1.35 Arial, sans-serif;
+  letter-spacing: normal;
+  color: transparent !important;
+}
+.fx-sliced::before, .fx-sliced::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.fx-sliced::before {
+  clip-path: inset(0 0 50% 0);
+  animation: fx-sliced-top 3s ease-in-out infinite;
+}
+.fx-sliced::after {
+  clip-path: inset(50% 0 0 0);
+  animation: fx-sliced-bot 3s ease-in-out infinite;
+}
+@keyframes fx-sliced-top {
+  0%, 22%, 78%, 100% { transform: translateX(0); }
+  38%, 62% { transform: translateX(8px); color: var(--ink-2); }
+}
+@keyframes fx-sliced-bot {
+  0%, 22%, 78%, 100% { transform: translateX(0); }
+  38%, 62% { transform: translateX(-8px); color: var(--ink-3); }
+}
+
+/* Glitch — RGB split slices with erratic digital jitter */
+.fx-glitch {
+  position: relative;
+  color: var(--ink);
+  animation: fx-glitch-main 2.8s steps(1) infinite;
+}
+.fx-glitch::before,
+.fx-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fx-glitch::before {
+  color: var(--ink-2);
+  animation: fx-glitch-1 2.4s steps(1) infinite;
+}
+.fx-glitch::after {
+  color: var(--ink-3);
+  animation: fx-glitch-2 2.1s steps(1) infinite;
+}
+@keyframes fx-glitch-main {
+  0%, 91%, 95%, 100% { transform: none; }
+  92% { transform: translate(-1px, 0) skewX(4deg); }
+  94% { transform: translate(1px, 0) skewX(-3deg); }
+}
+@keyframes fx-glitch-1 {
+  0%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  12% { clip-path: inset(10% 0 65% 0); transform: translate(-2px, 0); }
+  14% { clip-path: inset(55% 0 15% 0); transform: translate(2px, -1px); }
+  16%, 54% { clip-path: inset(0 0 100% 0); transform: none; }
+  55% { clip-path: inset(30% 0 40% 0); transform: translate(-3px, 1px); }
+  57% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
+  59% { clip-path: inset(0 0 100% 0); transform: none; }
+}
+@keyframes fx-glitch-2 {
+  0%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  13% { clip-path: inset(45% 0 25% 0); transform: translate(2px, 1px); }
+  15% { clip-path: inset(5% 0 70% 0); transform: translate(-2px, 0); }
+  17%, 72% { clip-path: inset(0 0 100% 0); transform: none; }
+  73% { clip-path: inset(20% 0 50% 0); transform: translate(3px, -1px); }
+  75% { clip-path: inset(60% 0 15% 0); transform: translate(-2px, 1px); }
+  77% { clip-path: inset(0 0 100% 0); transform: none; }
+}
+
+/* Rainbow Sparkle — smooth RGB color cycle across nick & message with twinkling glitter */
+.fx-rainbow {
+  font: 600 15px/1.35 Arial, sans-serif;
+  animation: fx-rainbow-cycle 6s linear infinite;
+  animation-delay: var(--rb-delay, 0s);
+}
+.fx-rainbow b {
+  font-weight: inherit;
+  display: inline;
+  animation: fx-rainbow-cycle 6s linear infinite;
+  animation-delay: calc(var(--rb-delay, 0s) + var(--i, 0) * -0.055s);
+}
+.fx-rainbow-text {
+  animation: fx-rainbow-cycle 6s linear infinite;
+  animation-delay: calc(var(--rb-delay, 0s) - 0.55s);
+}
+@keyframes fx-rainbow-cycle {
+  0%, 100% { color: #e03684; text-shadow: 0 0 3px rgba(224, 54, 132, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  14%      { color: #e04632; text-shadow: 0 0 3px rgba(224, 70, 50, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  28%      { color: #e6731c; text-shadow: 0 0 3px rgba(230, 115, 28, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  42%      { color: #e6c822; text-shadow: 0 0 3px rgba(230, 200, 34, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  57%      { color: #2ecc5a; text-shadow: 0 0 3px rgba(46, 204, 90, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  71%      { color: #1cc8e0; text-shadow: 0 0 3px rgba(28, 200, 224, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  85%      { color: #4c7cf0; text-shadow: 0 0 3px rgba(76, 124, 240, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+}
+
+.chat-fx-layer.sparkle-top {
+  z-index: 3;
+}
+.chat-fx-sparkle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--sz);
+  height: var(--sz);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 2px rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+  opacity: 0;
+  animation: chatSparkleTwinkle var(--d) ease-in-out var(--delay) infinite;
+}
+.chat-fx-sparkle.star {
+  background: transparent;
+  box-shadow: none;
+  width: auto;
+  height: auto;
+  font-size: var(--sz);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.7);
+}
+@keyframes chatSparkleTwinkle {
+  0%, 100% { transform: scale(0); opacity: 0; }
+  12%      { transform: scale(1.15); opacity: 1; }
+  26%      { transform: scale(0.3); opacity: 0.2; }
+  36%      { transform: scale(0); opacity: 0; }
+}
+
+/* ============================================================================
+   [MARKER] Rainbow Sparkle (Sync) — Simultaneous Hue Shift + Color Overlay
+   ----------------------------------------------------------------------------
+   - Entire color scheme (nick, message text, glow, and background overlay)
+     shifts together every ~3 seconds across 6 hues (18s total cycle).
+   - Overlay opacity is controlled by `--rb-sync-bg-alpha` below (default: 0.10 = 10%).
+     Adjust `--rb-sync-bg-alpha` (e.g. 0.10, 0.20, 0.30) to change overlay intensity.
+   ============================================================================ */
+:root {
+  --rb-sync-bg-alpha: 0.01; /* [MARKER] Rainbow Sparkle (Sync) background overlay opacity (10%) */
+}
+
+.fx-rainbow-sync-bg {
+  animation: fx-rainbow-sync-bg 18s ease-in-out infinite;
+  animation-delay: var(--rb-sync-delay, 0s);
+}
+.fx-rainbow-sync {
+  font: 600 15px/1.35 Arial, sans-serif;
+  animation: fx-rainbow-sync-text 18s ease-in-out infinite;
+  animation-delay: var(--rb-sync-delay, 0s);
+}
+.fx-rainbow-sync b {
+  font-weight: inherit;
+  display: inline;
+}
+.fx-rainbow-sync-text {
+  animation: fx-rainbow-sync-text 18s ease-in-out infinite;
+  animation-delay: var(--rb-sync-delay, 0s);
+}
+
+@keyframes fx-rainbow-sync-text {
+  0%, 11%, 100%   { color: #e03684; text-shadow: 0 0 3px rgba(224, 54, 132, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  16.66%, 27.66%  { color: #a65cf0; text-shadow: 0 0 3px rgba(166, 92, 240, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  33.33%, 44.33%  { color: #4c7cf0; text-shadow: 0 0 3px rgba(76, 124, 240, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  50%, 61%        { color: #1cc8e0; text-shadow: 0 0 3px rgba(28, 200, 224, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  66.66%, 77.66%  { color: #2ecc5a; text-shadow: 0 0 3px rgba(46, 204, 90, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  83.33%, 94.33%  { color: #e6731c; text-shadow: 0 0 3px rgba(230, 115, 28, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+}
+
+/* [MARKER] Synced background overlay keyframes (uses --rb-sync-bg-alpha, default 10% opacity) */
+@keyframes fx-rainbow-sync-bg {
+  0%, 11%, 100%   { background-color: rgba(255, 42, 133, var(--rb-sync-bg-alpha)); }
+  16.66%, 27.66%  { background-color: rgba(185, 103, 255, var(--rb-sync-bg-alpha)); }
+  33.33%, 44.33%  { background-color: rgba(77, 136, 255, var(--rb-sync-bg-alpha)); }
+  50%, 61%        { background-color: rgba(0, 229, 255, var(--rb-sync-bg-alpha)); }
+  66.66%, 77.66%  { background-color: rgba(44, 232, 88, var(--rb-sync-bg-alpha)); }
+  83.33%, 94.33%  { background-color: rgba(255, 149, 0, var(--rb-sync-bg-alpha)); }
+}
+
+.chat-fx-sparkle.sync-twinkle {
+  animation: chatSparkleSync 3s ease-in-out var(--delay) infinite;
+}
+@keyframes chatSparkleSync {
+  0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+  15%      { transform: scale(1.25) rotate(25deg); opacity: 1; }
+  30%      { transform: scale(0.4) rotate(45deg); opacity: 0.35; }
+  50%      { transform: scale(1.1) rotate(75deg); opacity: 0.95; }
+  70%      { transform: scale(0.25) rotate(110deg); opacity: 0.2; }
+  85%      { transform: scale(0.9) rotate(140deg); opacity: 0.75; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-voltage b,
+  .fx-sliced::before,
+  .fx-sliced::after,
+  .fx-glitch,
+  .fx-glitch::before,
+  .fx-glitch::after,
+  .fx-rainbow,
+  .fx-rainbow b,
+  .fx-rainbow-text,
+  .fx-rainbow-sync-bg,
+  .fx-rainbow-sync,
+  .fx-rainbow-sync-text,
+  .chat-fx-particle,
+  .chat-fx-sparkle {
+    animation: none;
+  }
+}

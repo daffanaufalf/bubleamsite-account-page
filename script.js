@@ -1,7 +1,6 @@
-// Background Chat editor
+// Chat Effect editor
 const $ = (id) => document.getElementById(id);
 const chat = $("chat");
-const gifLayer = $("gifLayer");
 const chatFxLayer = $("chatFxLayer");
 const editor = $("editor");
 const btnPrimary = $("btnPrimary");
@@ -35,15 +34,14 @@ function syncNickFromAccount() {
 }
 syncNickFromAccount();
 
-// Name and text are a fixed example ("[Guild] Name" format) — only colors + GIFs are editable.
+// Name and text are a fixed example ("[Guild] Name" format) — colors, effects, and badge are editable.
 const defaults = {
   nameColor: "#ff1aa8",
   textColor: "#ffffff",
   nameGlow: false,
   nameEffect: "voltage", // "", "snow", "fire", "snow-fire", "voltage", "sliced", "glitch"
   textGlow: false,
-  badge: "", // "" = none, otherwise an image path from assets/
-  gifs: [] // { src, x, y, w } — all in % of the chat box (x/y = top-left, w = width)
+  badge: "" // "" = none, otherwise an image path from assets/
 };
 
 let saved = load();
@@ -52,21 +50,6 @@ let editing = false;
 
 // Glow = soft text-shadow in the element's own color
 const glow = (color, on) => (on ? `0 0 4px ${color}, 0 0 8px ${color}, 0 0 14px ${color}` : "none");
-
-// Keep a GIF fully inside the chat box (size + position)
-function fitGif(g, el) {
-  const box = chat.getBoundingClientRect();
-  if (!box.width || !el.offsetWidth) return;
-  const ratio = (el.offsetHeight / el.offsetWidth) * (box.width / box.height); // height% per width%
-  g.w = clamp(g.w, 5, 1000);
-  const h = g.w * ratio;
-  // Smaller than the box: stay fully inside. Larger: keep the box fully covered (no empty edges).
-  g.x = clamp(g.x, Math.min(0, 100 - g.w), Math.max(0, 100 - g.w));
-  g.y = clamp(g.y, Math.min(0, 100 - h), Math.max(0, 100 - h));
-  el.style.width = g.w + "%";
-  el.style.left = g.x + "%";
-  el.style.top = g.y + "%";
-}
 
 // Chat-wide emoji effects (Snow ❄️, Fire 🔥, Snow & Fire) — TikTok Live floating particle style
 let activeChatFx = "";
@@ -93,15 +76,36 @@ function spawnChatParticles(kind, count) {
   }
 }
 
+function spawnChatSparkles(count, isSync = false) {
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("span");
+    const isStar = i % 3 === 0;
+    el.className = "chat-fx-sparkle" + (isStar ? " star" : "") + (isSync ? " sync-twinkle" : "");
+    if (isStar) el.textContent = "✦";
+    const dur = isSync ? 3 : (1.1 + Math.random() * 1.4);
+    el.style.setProperty("--x", (2 + Math.random() * 94).toFixed(1) + "%");
+    el.style.setProperty("--y", (12 + Math.random() * 72).toFixed(1) + "%");
+    el.style.setProperty("--sz", isStar ? (4 + Math.random() * 2.5).toFixed(1) + "px" : (1.2 + Math.random() * 1.0).toFixed(1) + "px");
+    el.style.setProperty("--d", dur.toFixed(2) + "s");
+    el.style.setProperty("--delay", (-Math.random() * dur).toFixed(2) + "s");
+    chatFxLayer.appendChild(el);
+  }
+}
+
 function renderChatFx(type) {
   if (type === activeChatFx) return;
   activeChatFx = type;
   chatFxLayer.replaceChildren();
+  chatFxLayer.classList.toggle("sparkle-top", type === "rainbow-sparkle" || type === "rainbow-sparkle-sync");
   if (type === "snow") spawnChatParticles("snow", 14);
   else if (type === "fire") spawnChatParticles("fire", 14);
   else if (type === "snow-fire") {
     spawnChatParticles("snow", 10);
     spawnChatParticles("fire", 10);
+  } else if (type === "rainbow-sparkle") {
+    spawnChatSparkles(36, false);
+  } else if (type === "rainbow-sparkle-sync") {
+    spawnChatSparkles(40, true);
   }
 }
 
@@ -110,45 +114,38 @@ function render(state) {
   const hasVolt = fx === "voltage";
   const hasSliced = fx === "sliced";
   const hasGlitch = fx === "glitch";
+  const hasRainbow = fx === "rainbow-sparkle";
+  const hasRainbowSync = fx === "rainbow-sparkle-sync";
+  const isAnyRainbow = hasRainbow || hasRainbowSync;
   const useDropShadow = hasVolt || hasSliced || hasGlitch;
+  chat.classList.toggle("fx-rainbow-sync-bg", hasRainbowSync);
   chatName.classList.toggle("fx-voltage", hasVolt);
   chatName.classList.toggle("fx-sliced", hasSliced);
   chatName.classList.toggle("fx-glitch", hasGlitch);
-  renderChatFx(fx === "snow" || fx === "fire" || fx === "snow-fire" ? fx : "");
+  chatName.classList.toggle("fx-rainbow", hasRainbow);
+  chatName.classList.toggle("fx-rainbow-sync", hasRainbowSync);
+  chatText.classList.toggle("fx-rainbow-text", hasRainbow);
+  chatText.classList.toggle("fx-rainbow-sync-text", hasRainbowSync);
+  renderChatFx(
+    fx === "snow" || fx === "fire" || fx === "snow-fire" || hasRainbow || hasRainbowSync ? fx : ""
+  );
   chatName.style.setProperty("--ink", state.nameColor);
-  chatName.style.color = state.nameColor;
-  chatName.style.textShadow = useDropShadow ? "none" : glow(state.nameColor, state.nameGlow);
+  chatName.style.color = isAnyRainbow ? "" : state.nameColor;
+  chatName.style.textShadow = (useDropShadow || isAnyRainbow) ? "" : glow(state.nameColor, state.nameGlow);
   chatName.style.filter = (useDropShadow && state.nameGlow)
     ? `drop-shadow(0 0 3px ${state.nameColor}) drop-shadow(0 0 7px ${state.nameColor})`
-    : "none";
-  chatText.style.color = state.textColor;
-  chatText.style.textShadow = glow(state.textColor, state.textGlow);
+    : (isAnyRainbow && state.nameGlow ? "brightness(1.15) drop-shadow(0 0 5px currentColor)" : "none");
+  chatText.style.color = isAnyRainbow ? "" : state.textColor;
+  chatText.style.textShadow = isAnyRainbow ? "" : glow(state.textColor, state.textGlow);
+  chatText.style.filter = (isAnyRainbow && state.textGlow) ? "brightness(1.15) drop-shadow(0 0 5px currentColor)" : "none";
 
-  document.querySelectorAll("#nameEffects .badge-opt").forEach((b) =>
-    b.classList.toggle("selected", b.dataset.effect === fx));
+  $("inNameEffect").value = fx;
 
   const badge = $("chatBadge");
   badge.hidden = !state.badge;
   if (state.badge) badge.src = state.badge;
-  document.querySelectorAll(".badges:not(#nameEffects) .badge-opt").forEach((b) =>
+  document.querySelectorAll(".badges .badge-opt").forEach((b) =>
     b.classList.toggle("selected", b.dataset.badge === (state.badge || "")));
-
-  gifLayer.replaceChildren();
-  state.gifs.forEach((g, i) => {
-    const el = document.createElement("div");
-    el.className = "gif";
-    el.dataset.index = i;
-    el.style.left = g.x + "%";
-    el.style.top = g.y + "%";
-    el.style.width = g.w + "%";
-    el.innerHTML = `<img alt="" draggable="false"><span class="handle"></span>`;
-    const img = el.querySelector("img");
-    img.addEventListener("load", () => fitGif(g, el));
-    img.src = g.src;
-    gifLayer.appendChild(el);
-  });
-  chat.classList.toggle("is-editing", editing);
-  $("btnRemoveGif").hidden = !state.gifs.length; // only show when a GIF exists
 }
 
 function setEditing(on) {
@@ -161,18 +158,18 @@ function setEditing(on) {
     setColor("inTextColor", draft.textColor);
     $("inNameGlow").checked = draft.nameGlow;
     $("inTextGlow").checked = draft.textGlow;
+    $("inNameEffect").value = draft.nameEffect || "";
   }
   render(on ? draft : saved);
 }
 
-$("nameEffects").addEventListener("click", (e) => {
-  const opt = e.target.closest(".badge-opt");
-  if (!opt || !draft) return;
-  draft.nameEffect = opt.dataset.effect;
+$("inNameEffect").addEventListener("change", (e) => {
+  if (!draft) return;
+  draft.nameEffect = e.target.value;
   render(draft);
 });
 $("inNameGlow").addEventListener("change", (e) => { draft.nameGlow = e.target.checked; render(draft); });
-document.querySelector(".badges:not(#nameEffects)").addEventListener("click", (e) => {
+document.querySelector(".badges").addEventListener("click", (e) => {
   const opt = e.target.closest(".badge-opt");
   if (!opt || !draft) return;
   draft.badge = opt.dataset.badge;
@@ -213,79 +210,6 @@ Object.keys(colorKey).forEach((id) => {
 });
 editor.addEventListener("submit", (e) => e.preventDefault());
 
-$("btnRemoveGif").addEventListener("click", () => {
-  if (!draft) return;
-  draft.gifs = [];
-  render(draft);
-});
-
-// GIF upload — max 800KB, inserted at its original (natural) pixel size
-const MAX_GIF_BYTES = 800 * 1024;
-$("inGif").addEventListener("change", (e) => {
-  [...e.target.files].forEach((file) => {
-    if (file.size > MAX_GIF_BYTES) {
-      alert(`"${file.name}" is ${(file.size / 1024).toFixed(0)}KB. Maximum GIF size is 800KB.`);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const probe = new Image();
-      probe.onload = () => {
-        const box = chat.getBoundingClientRect();
-        const w = (probe.naturalWidth / box.width) * 100; // 1:1 pixels, no scaling
-        draft.gifs.push({ src: reader.result, x: 0, y: 0, w });
-        render(draft);
-      };
-      probe.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-  e.target.value = "";
-});
-
-// Move / resize (pointer events: mouse + touch). GIFs may overflow — the chat box clips them.
-let op = null;
-chat.addEventListener("pointerdown", (e) => {
-  const el = e.target.closest(".gif");
-  if (!el || !editing) return;
-  e.preventDefault();
-  const g = draft.gifs[el.dataset.index];
-  op = {
-    el, g,
-    mode: e.target.classList.contains("handle") ? "resize" : "move",
-    startX: e.clientX, startY: e.clientY,
-    orig: { ...g }
-  };
-  el.setPointerCapture(e.pointerId);
-  el.classList.add("active");
-});
-chat.addEventListener("pointermove", (e) => {
-  if (!op) return;
-  const box = chat.getBoundingClientRect();
-  const dx = ((e.clientX - op.startX) / box.width) * 100;
-  const dy = ((e.clientY - op.startY) / box.height) * 100;
-  const { g, el, orig } = op;
-  if (op.mode === "move") {
-    g.x = orig.x + dx;
-    g.y = orig.y + dy;
-  } else {
-    g.w = orig.w + dx;
-  }
-  fitGif(g, el); // clamp inside the chat box
-});
-const endOp = () => { if (op) op.el.classList.remove("active"); op = null; };
-chat.addEventListener("pointerup", endOp);
-chat.addEventListener("pointercancel", endOp);
-
-chat.addEventListener("dblclick", (e) => {
-  const el = e.target.closest(".gif");
-  if (!el || !editing) return;
-  draft.gifs.splice(el.dataset.index, 1);
-  render(draft);
-});
-
-const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
-
 // Buttons
 btnPrimary.addEventListener("click", () => {
   if (!editing) return setEditing(true);
@@ -305,7 +229,12 @@ function load() {
 }
 function persist(s) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); }
-  catch { alert("GIFs are too large to save locally. Changes apply for this session only."); }
+  catch { alert("Unable to save settings locally. Changes apply for this session only."); }
 }
 
 render(saved);
+
+// Keep nickname synced if changed from Account page in another tab
+window.addEventListener("storage", (e) => {
+  if (e.key === ACCOUNT_KEY) syncNickFromAccount();
+});
