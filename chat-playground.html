@@ -12,6 +12,9 @@
   <link rel="stylesheet" href="effects/rainbow-sparkle.css" />
   <link rel="stylesheet" href="effects/rainbow-sync.css" />
   <link rel="stylesheet" href="effects/rainbow-encrypt.css" />
+  <link rel="stylesheet" href="effects/scramble.css" />
+  <link rel="stylesheet" href="effects/rainbow-rise-scramble.css" />
+  <link rel="stylesheet" href="effects/winter.css" />
   <style>
     * {
       box-sizing: border-box;
@@ -291,6 +294,9 @@
   <script src="effects/rainbow-sparkle.js"></script>
   <script src="effects/rainbow-sync.js"></script>
   <script src="effects/rainbow-encrypt.js"></script>
+  <script src="effects/scramble.js"></script>
+  <script src="effects/rainbow-rise-scramble.js"></script>
+  <script src="effects/winter.js"></script>
   <script>
     const ACCOUNT_KEY = "bubbleam.account.demo";
     const CHAT_FX_KEY = "bubbleam.chatBg.v2";
@@ -298,7 +304,7 @@
     const DEFAULT_ACCOUNT = {
       username: "Safiraa",
       can_chat_bg: true,
-      guild: { tag: "[CMG]" }
+      guild: { tag: "[LTK]" }
     };
 
     const DEFAULT_CHAT_FX = {
@@ -366,7 +372,7 @@
 
       const msgSpan = document.createElement("span");
       msgSpan.className = "msg-text";
-      msgSpan.textContent = `: ${message}`;
+      msgSpan.textContent = ` ${message}`;
       content.appendChild(msgSpan);
 
       line.appendChild(content);
@@ -403,7 +409,7 @@
 
         const msgSpan = document.createElement("span");
         msgSpan.className = "msg-text";
-        msgSpan.textContent = `: ${message}`;
+        msgSpan.textContent = ` ${message}`;
 
         content.appendChild(nickSpan);
         content.appendChild(msgSpan);

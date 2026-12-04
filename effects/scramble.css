@@ -1,0 +1,14 @@
+/* Scramble — random-order glyph scramble & lock-in for guild prefix & nickname only */
+.fx-scramble {
+  font: 600 15px/1.35 Arial, sans-serif;
+}
+.fx-scramble b {
+  display: inline-block;
+  font-weight: inherit;
+  transition: transform 0.06s linear;
+}
+.fx-scramble b.is-scrambled {
+  color: var(--ink-3);
+  text-shadow: 0 0 6px var(--ink-3), 0 0 2px #ffffff;
+  transform: translateY(-0.5px);
+}

@@ -1,0 +1,100 @@
+/* ============================================================================
+   [MARKER] Winter — Icy Frost Shimmer + Gentle Falling Snow & Ice Crystals
+   ----------------------------------------------------------------------------
+   - Adjust `--winter-bg-alpha` to tune the frosted ice background tint.
+   ============================================================================ */
+:root {
+  --winter-bg-alpha: 0.08; /* [MARKER] Winter frosted background overlay opacity */
+}
+
+.fx-winter-bg {
+  background: linear-gradient(
+    90deg,
+    rgba(56, 189, 248, var(--winter-bg-alpha)),
+    rgba(224, 242, 254, calc(var(--winter-bg-alpha) * 0.65)),
+    rgba(56, 189, 248, var(--winter-bg-alpha))
+  );
+}
+
+.fx-winter {
+  font: 600 15px/1.35 Arial, sans-serif;
+  color: #bae6fd;
+}
+.fx-winter b {
+  font-weight: inherit;
+  display: inline-block;
+  animation: fx-winter-shimmer 3.4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 0.09s);
+}
+
+.fx-winter-text {
+  color: #e0f2fe;
+  text-shadow: 0 0 4px rgba(125, 211, 252, 0.3), 1px 1px 2px rgba(0, 0, 0, 0.92);
+}
+
+@keyframes fx-winter-shimmer {
+  0%, 100% {
+    color: #bae6fd;
+    text-shadow: 0 0 4px rgba(56, 189, 248, 0.45), 1px 1px 2px rgba(0, 0, 0, 0.95);
+  }
+  35% {
+    color: #ffffff;
+    text-shadow: 0 0 8px rgba(186, 230, 253, 0.95), 0 0 14px rgba(56, 189, 248, 0.7), 1px 1px 2px rgba(0, 0, 0, 0.95);
+  }
+  65% {
+    color: #7dd3fc;
+    text-shadow: 0 0 5px rgba(56, 189, 248, 0.55), 1px 1px 2px rgba(0, 0, 0, 0.95);
+  }
+}
+
+/* Delicate falling snow dots & tiny ice crystals */
+.winter-flake {
+  position: absolute;
+  top: -8px;
+  left: var(--x);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  animation: winterSnowFall var(--d) linear var(--delay) infinite;
+}
+.winter-flake.dot {
+  width: var(--sz);
+  height: var(--sz);
+  border-radius: 50%;
+  background: rgba(224, 242, 254, 0.9);
+  box-shadow: 0 0 3px rgba(125, 211, 252, 0.85);
+}
+.winter-flake.crystal {
+  font-size: var(--sz);
+  line-height: 1;
+  color: #e0f2fe;
+  text-shadow: 0 0 4px rgba(56, 189, 248, 0.85);
+}
+
+@keyframes winterSnowFall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--o);
+  }
+  50% {
+    transform: translate(var(--sway), 24px) rotate(90deg);
+    opacity: var(--o);
+  }
+  88% {
+    opacity: calc(var(--o) * 0.75);
+  }
+  100% {
+    transform: translate(calc(var(--sway) * -0.6), 52px) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-winter b,
+  .winter-flake {
+    animation: none;
+  }
+}

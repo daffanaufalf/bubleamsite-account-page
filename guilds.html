@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bubble.am – Guilds</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="guilds.css">
+</head>
+<body>
+  <!-- Game background (matches bubleam.site dimmed Agar.io grid canvas) -->
+  <div class="game" aria-hidden="true">
+    <span class="cell" style="--c:#b0063a;--s:300px;left:120px;top:-210px"></span>
+    <span class="cell" style="--c:#0aa64a;--s:150px;left:838px;top:-75px"></span>
+    <span class="cell" style="--c:#0aa64a;--s:120px;left:978px;top:-25px"></span>
+    <span class="cell" style="--c:#e07a00;--s:300px;left:-230px;top:210px"></span>
+    <span class="cell" style="--c:#6aae0a;--s:124px;left:844px;top:195px"></span>
+    <span class="cell spiky" style="--c:#109010;--s:136px;left:317px;top:555px"></span>
+    <span class="cell" style="--c:#0a90b0;--s:60px;left:597px;top:618px"></span>
+    <span class="cell" style="--c:#0a90b0;--s:70px;left:1002px;top:530px"></span>
+    <span class="cell" style="--c:#7a10c0;--s:50px;left:-22px;top:605px"></span>
+    <span class="dot" style="--c:#d63a00;left:-8px;top:93px"></span>
+    <span class="dot" style="--c:#14c0c8;left:289px;top:101px"></span>
+    <span class="dot" style="--c:#60b010;left:198px;top:132px"></span>
+    <span class="dot" style="--c:#d00010;left:645px;top:53px"></span>
+    <span class="dot" style="--c:#0ac080;left:739px;top:48px"></span>
+    <span class="dot" style="--c:#14c0c8;left:890px;top:91px"></span>
+    <span class="dot" style="--c:#0050d0;left:795px;top:130px"></span>
+    <span class="dot" style="--c:#d63a00;left:946px;top:151px"></span>
+    <span class="dot" style="--c:#0050d0;left:36px;top:219px"></span>
+    <span class="dot" style="--c:#c01070;left:222px;top:234px"></span>
+    <span class="dot" style="--c:#10b010;left:94px;top:273px"></span>
+    <span class="dot" style="--c:#c8b000;left:981px;top:322px"></span>
+    <span class="dot" style="--c:#10b010;left:800px;top:375px"></span>
+    <span class="dot" style="--c:#60b010;left:240px;top:403px"></span>
+    <span class="dot" style="--c:#0050d0;left:109px;top:436px"></span>
+    <span class="dot" style="--c:#d63a00;left:308px;top:449px"></span>
+    <span class="dot" style="--c:#9010d0;left:889px;top:437px"></span>
+    <span class="dot" style="--c:#14c0c8;left:644px;top:510px"></span>
+    <span class="dot" style="--c:#d00010;left:801px;top:530px"></span>
+  </div>
+
+  <!-- Guilds Overlay (matches bubleam.site #spa-loginOverlay.spa-route-guilds > #helloDialog) -->
+  <div id="spa-panel">
+    <div id="spa-content">
+      <div id="spa-loginOverlay" class="spa-route-guilds">
+        <div id="helloDialog">
+          <!-- Breadcrumb -->
+          <div class="guilds-breadcrumb">
+            <a href="./index.html">Bubble.am</a> &raquo; Guilds
+          </div>
+
+          <!-- Search Input -->
+          <input
+            id="spa-guildSearch"
+            type="text"
+            class="form-control"
+            placeholder="Search"
+            autocomplete="off"
+            aria-label="Search guilds"
+          >
+
+          <!-- Uptime Category Tabs -->
+          <div class="uptime-tabs" role="tablist" aria-label="Uptime category">
+            <button type="button" class="uptime-tab" role="tab" aria-selected="false" data-period="week">This Week</button>
+            <button type="button" class="uptime-tab" role="tab" aria-selected="false" data-period="month">This Month</button>
+            <button type="button" class="uptime-tab is-active" role="tab" aria-selected="true" data-period="global">Global</button>
+          </div>
+
+          <!-- Column Header Row -->
+          <div class="guilds-header">
+            <div class="col-spacer-avatar"></div>
+            <div class="col-name">Guild name</div>
+            <div class="col-members">Member</div>
+            <div class="col-uptime">Total Uptime</div>
+          </div>
+
+          <!-- Scrollable Guild List -->
+          <div id="spa-guildList" role="list" aria-label="Guilds list"></div>
+
+          <!-- Create New Guild CTA -->
+          <div class="guilds-create-wrap">
+            <a href="#" id="spa-createGuildLink">Create new Guild</a>
+          </div>
+
+          <!-- Footer -->
+          <div id="footer">
+            <div id="spaFooterContainer">
+              <span class="text-muted">
+                <a href="./index.html">Home</a> |
+                <a href="./account.html">Login</a> |
+                <span class="community-wrap">
+                  <a href="javascript:void(0)" id="communityBtn_spaFooterContainer">Community</a>
+                  <div id="communityDropdown_spaFooterContainer">
+                    <a href="#notifications"><i class="fa fa-bell"></i> Notifications</a>
+                    <a href="#highscore"><i class="fa fa-area-chart"></i> Highscore</a>
+                    <a href="./guilds.html"><i class="fa fa-university"></i> Guilds</a>
+                  </div>
+                </span> |
+                <a href="javascript:void(0)" id="aboutLink">About</a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create New Guild Modal (local interactive prototype) -->
+  <div id="spa-createGuildModal" class="guild-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="createGuildTitle">
+    <div class="guild-modal-dialog">
+      <div class="guild-modal-header">
+        <h3 id="createGuildTitle">Create new Guild</h3>
+        <button type="button" id="spa-createClose" class="guild-modal-close" aria-label="Close">&times;</button>
+      </div>
+      <form id="spa-createGuildForm">
+        <label class="guild-modal-label" for="spa-newGuildName">Guild name</label>
+        <input type="text" id="spa-newGuildName" class="form-control" placeholder="Enter guild name" maxlength="32" required autocomplete="off">
+        <div id="spa-createStatus" class="guild-modal-status" aria-live="polite"></div>
+        <div class="guild-modal-actions">
+          <button type="button" id="spa-createCancel" class="btn btn-default">Cancel</button>
+          <button type="submit" class="btn btn-primary">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="guilds.js"></script>
+</body>
+</html>

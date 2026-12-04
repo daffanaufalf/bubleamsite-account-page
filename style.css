@@ -90,6 +90,7 @@ body {
   background-size: 47px 53px, 61px 41px, 14px 14px, 14px 14px;
   background-position: 8px 12px, 30px 4px, 0 0, 0 0;
   overflow: hidden;
+  border-radius: 4px;
 }
 
 .chat {

@@ -1,0 +1,6 @@
+/* Rainbow Sparkle (Rise + Scramble) — crisp white flash on scrambled nick/prefix letters over rainbow hues */
+.fx-rainbow-sync.fx-scramble b.is-scrambled {
+  color: #ffffff;
+  text-shadow: 0 0 6px currentColor, 0 0 2px #ffffff;
+  transform: translateY(-0.5px);
+}
