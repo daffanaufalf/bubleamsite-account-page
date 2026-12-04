@@ -1,0 +1,54 @@
+/* Glitch — RGB split slices with erratic digital jitter */
+.fx-glitch {
+  position: relative;
+  color: var(--ink);
+  animation: fx-glitch-main 2.8s steps(1) infinite;
+}
+.fx-glitch::before,
+.fx-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fx-glitch::before {
+  color: var(--ink-2);
+  animation: fx-glitch-1 2.4s steps(1) infinite;
+}
+.fx-glitch::after {
+  color: var(--ink-3);
+  animation: fx-glitch-2 2.1s steps(1) infinite;
+}
+
+@keyframes fx-glitch-main {
+  0%, 91%, 95%, 100% { transform: none; }
+  92% { transform: translate(-1px, 0) skewX(4deg); }
+  94% { transform: translate(1px, 0) skewX(-3deg); }
+}
+@keyframes fx-glitch-1 {
+  0%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  12% { clip-path: inset(10% 0 65% 0); transform: translate(-2px, 0); }
+  14% { clip-path: inset(55% 0 15% 0); transform: translate(2px, -1px); }
+  16%, 54% { clip-path: inset(0 0 100% 0); transform: none; }
+  55% { clip-path: inset(30% 0 40% 0); transform: translate(-3px, 1px); }
+  57% { clip-path: inset(70% 0 5% 0); transform: translate(2px, 0); }
+  59% { clip-path: inset(0 0 100% 0); transform: none; }
+}
+@keyframes fx-glitch-2 {
+  0%, 100% { clip-path: inset(0 0 100% 0); transform: none; }
+  13% { clip-path: inset(45% 0 25% 0); transform: translate(2px, 1px); }
+  15% { clip-path: inset(5% 0 70% 0); transform: translate(-2px, 0); }
+  17%, 72% { clip-path: inset(0 0 100% 0); transform: none; }
+  73% { clip-path: inset(20% 0 50% 0); transform: translate(3px, -1px); }
+  75% { clip-path: inset(60% 0 15% 0); transform: translate(-2px, 1px); }
+  77% { clip-path: inset(0 0 100% 0); transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-glitch,
+  .fx-glitch::before,
+  .fx-glitch::after {
+    animation: none;
+  }
+}

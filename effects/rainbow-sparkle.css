@@ -1,0 +1,66 @@
+/* Rainbow Sparkle — smooth RGB color cycle across nick & message with twinkling glitter */
+.fx-rainbow {
+  font: 600 15px/1.35 Arial, sans-serif;
+  animation: fx-rainbow-cycle 6s linear infinite;
+  animation-delay: var(--rb-delay, 0s);
+}
+.fx-rainbow b {
+  font-weight: inherit;
+  display: inline;
+  animation: fx-rainbow-cycle 6s linear infinite;
+  animation-delay: calc(var(--rb-delay, 0s) + var(--i, 0) * -0.055s);
+}
+.fx-rainbow-text {
+  animation: fx-rainbow-cycle 6s linear infinite;
+  animation-delay: calc(var(--rb-delay, 0s) - 0.55s);
+}
+
+@keyframes fx-rainbow-cycle {
+  0%, 100% { color: #e03684; text-shadow: 0 0 3px rgba(224, 54, 132, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  14%      { color: #e04632; text-shadow: 0 0 3px rgba(224, 70, 50, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  28%      { color: #e6731c; text-shadow: 0 0 3px rgba(230, 115, 28, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  42%      { color: #e6c822; text-shadow: 0 0 3px rgba(230, 200, 34, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  57%      { color: #2ecc5a; text-shadow: 0 0 3px rgba(46, 204, 90, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  71%      { color: #1cc8e0; text-shadow: 0 0 3px rgba(28, 200, 224, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  85%      { color: #4c7cf0; text-shadow: 0 0 3px rgba(76, 124, 240, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+}
+
+.chat-fx-sparkle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--sz);
+  height: var(--sz);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 2px rgba(255, 255, 255, 0.75);
+  pointer-events: none;
+  opacity: 0;
+  animation: chatSparkleTwinkle var(--d) ease-in-out var(--delay) infinite;
+}
+.chat-fx-sparkle.star {
+  background: transparent;
+  box-shadow: none;
+  width: auto;
+  height: auto;
+  font-size: var(--sz);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.7);
+}
+
+@keyframes chatSparkleTwinkle {
+  0%, 100% { transform: scale(0); opacity: 0; }
+  12%      { transform: scale(1.15); opacity: 1; }
+  26%      { transform: scale(0.3); opacity: 0.2; }
+  36%      { transform: scale(0); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-rainbow,
+  .fx-rainbow b,
+  .fx-rainbow-text,
+  .chat-fx-sparkle {
+    animation: none;
+  }
+}

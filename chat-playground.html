@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bubble.am – Chat Playground</title>
-  <link rel="stylesheet" href="chat-effects.css" />
+  <link rel="stylesheet" href="effects/base.css" />
+  <link rel="stylesheet" href="effects/emoji-float.css" />
+  <link rel="stylesheet" href="effects/voltage.css" />
+  <link rel="stylesheet" href="effects/sliced.css" />
+  <link rel="stylesheet" href="effects/glitch.css" />
+  <link rel="stylesheet" href="effects/rainbow-sparkle.css" />
+  <link rel="stylesheet" href="effects/rainbow-sync.css" />
+  <link rel="stylesheet" href="effects/rainbow-encrypt.css" />
   <style>
     * {
       box-sizing: border-box;
@@ -276,6 +283,14 @@
     </form>
   </div>
 
+  <script src="effects/registry.js"></script>
+  <script src="effects/emoji-float.js"></script>
+  <script src="effects/voltage.js"></script>
+  <script src="effects/sliced.js"></script>
+  <script src="effects/glitch.js"></script>
+  <script src="effects/rainbow-sparkle.js"></script>
+  <script src="effects/rainbow-sync.js"></script>
+  <script src="effects/rainbow-encrypt.js"></script>
   <script>
     const ACCOUNT_KEY = "bubbleam.account.demo";
     const CHAT_FX_KEY = "bubbleam.chatBg.v2";
@@ -295,18 +310,6 @@
       badge: ""
     };
 
-    const EFFECT_LABELS = {
-      "": "None",
-      "snow": "Snow",
-      "fire": "Fire",
-      "snow-fire": "Snow & Fire",
-      "voltage": "Kilovolt",
-      "sliced": "Bisect",
-      "glitch": "Glitch",
-      "rainbow-sparkle": "Rainbow Sparkle",
-      "rainbow-sparkle-sync": "Rainbow Sparkle (Sync)"
-    };
-
     const chatMessages = document.getElementById("chatMessages");
     const chatForm = document.getElementById("chatForm");
     const chatInput = document.getElementById("chatInput");
@@ -315,16 +318,6 @@
     const activeEffectEl = document.getElementById("activeEffect");
     const fxStatusPill = document.getElementById("fxStatusPill");
     const editEffectLink = document.getElementById("editEffectLink");
-
-    const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
-      ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
-      : null;
-
-    function splitGraphemes(str) {
-      return segmenter
-        ? Array.from(segmenter.segment(str), (s) => s.segment)
-        : Array.from(str);
-    }
 
     function loadAccount() {
       try {
@@ -349,115 +342,18 @@
       return tag + (acc.username || "Player");
     }
 
-    const glow = (color, on) =>
-      on ? `0 0 4px ${color}, 0 0 8px ${color}, 0 0 14px ${color}` : "1px 1px 2px rgba(0, 0, 0, 0.9)";
-
-    function spawnLineParticles(layer, kind, count) {
-      const emoji = kind === "snow" ? "❄️" : "🔥";
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement("span");
-        el.className = `chat-fx-particle ${kind}`;
-        el.textContent = emoji;
-        const dur = 2.4 + Math.random() * 1.8;
-        const dir = Math.random() < 0.5 ? 1 : -1;
-        const sway = 8 + Math.random() * 10;
-        const tilt = 10 + Math.random() * 12;
-        el.style.setProperty("--x", (4 + Math.random() * 88).toFixed(1) + "%");
-        el.style.setProperty("--s", (10 + Math.random() * 5).toFixed(1) + "px");
-        el.style.setProperty("--d", dur.toFixed(2) + "s");
-        el.style.setProperty("--delay", (-Math.random() * dur).toFixed(2) + "s");
-        el.style.setProperty("--sway1", (dir * sway).toFixed(1) + "px");
-        el.style.setProperty("--sway2", (-dir * sway).toFixed(1) + "px");
-        el.style.setProperty("--r1", (dir * tilt).toFixed(0) + "deg");
-        el.style.setProperty("--r2", (-dir * tilt).toFixed(0) + "deg");
-        el.style.setProperty("--o", (0.7 + Math.random() * 0.3).toFixed(2));
-        layer.appendChild(el);
-      }
-    }
-
-    let rainbowLineIndex = 0;
-
-    function spawnLineSparkles(layer, count, isSync = false) {
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement("span");
-        const isStar = i % 3 === 0;
-        el.className = "chat-fx-sparkle" + (isStar ? " star" : "") + (isSync ? " sync-twinkle" : "");
-        if (isStar) el.textContent = "✦";
-        const dur = isSync ? 3 : (1.1 + Math.random() * 1.4);
-        el.style.setProperty("--x", (2 + Math.random() * 94).toFixed(1) + "%");
-        el.style.setProperty("--y", (10 + Math.random() * 72).toFixed(1) + "%");
-        el.style.setProperty("--sz", isStar ? (4 + Math.random() * 2.5).toFixed(1) + "px" : (1.2 + Math.random() * 1.0).toFixed(1) + "px");
-        el.style.setProperty("--d", dur.toFixed(2) + "s");
-        el.style.setProperty("--delay", (-Math.random() * dur).toFixed(2) + "s");
-        layer.appendChild(el);
-      }
-    }
-
     function buildStyledUserLine(line, fullName, message, fx) {
-      const effect = fx.nameEffect || "";
-      const hasVolt = effect === "voltage";
-      const hasSliced = effect === "sliced";
-      const hasGlitch = effect === "glitch";
-      const hasRainbow = effect === "rainbow-sparkle";
-      const hasRainbowSync = effect === "rainbow-sparkle-sync";
-      const isAnyRainbow = hasRainbow || hasRainbowSync;
-      const useDropShadow = hasVolt || hasSliced || hasGlitch;
-
-      if (effect === "snow" || effect === "fire" || effect === "snow-fire" || isAnyRainbow) {
-        const fxLayer = document.createElement("div");
-        fxLayer.className = isAnyRainbow ? "chat-fx-layer sparkle-top" : "chat-fx-layer";
-        fxLayer.setAttribute("aria-hidden", "true");
-        if (effect === "snow") spawnLineParticles(fxLayer, "snow", 10);
-        else if (effect === "fire") spawnLineParticles(fxLayer, "fire", 10);
-        else if (effect === "snow-fire") {
-          spawnLineParticles(fxLayer, "snow", 7);
-          spawnLineParticles(fxLayer, "fire", 7);
-        } else if (hasRainbow) {
-          spawnLineSparkles(fxLayer, 28, false);
-        } else if (hasRainbowSync) {
-          spawnLineSparkles(fxLayer, 32, true);
-        }
-        line.appendChild(fxLayer);
-      }
-
-      if (hasRainbow) {
-        const phaseOffset = (rainbowLineIndex++ * -0.75).toFixed(2) + "s";
-        line.style.setProperty("--rb-delay", phaseOffset);
-      } else if (hasRainbowSync) {
-        // Lock all synced rainbow lines to the same global 18s clock
-        const syncDelay = (-((Date.now() % 18000) / 1000)).toFixed(2) + "s";
-        line.classList.add("fx-rainbow-sync-bg");
-        line.style.setProperty("--rb-sync-delay", syncDelay);
-      }
+      const fxLayer = document.createElement("div");
+      fxLayer.className = "chat-fx-layer";
+      fxLayer.setAttribute("aria-hidden", "true");
+      line.appendChild(fxLayer);
 
       const content = document.createElement("span");
       content.className = "chat-line-content";
 
       const nickSpan = document.createElement("span");
       nickSpan.className = "nick";
-      if (hasVolt) nickSpan.classList.add("fx-voltage");
-      if (hasSliced) nickSpan.classList.add("fx-sliced");
-      if (hasGlitch) nickSpan.classList.add("fx-glitch");
-      if (hasRainbow) nickSpan.classList.add("fx-rainbow");
-      if (hasRainbowSync) nickSpan.classList.add("fx-rainbow-sync");
-      nickSpan.setAttribute("data-text", fullName);
-      nickSpan.setAttribute("aria-label", fullName);
-      nickSpan.style.setProperty("--ink", fx.nameColor);
-      if (!isAnyRainbow) {
-        nickSpan.style.color = fx.nameColor;
-        nickSpan.style.textShadow = useDropShadow ? "none" : glow(fx.nameColor, fx.nameGlow);
-      }
-      nickSpan.style.filter = (useDropShadow && fx.nameGlow)
-        ? `drop-shadow(0 0 3px ${fx.nameColor}) drop-shadow(0 0 7px ${fx.nameColor})`
-        : (isAnyRainbow && fx.nameGlow ? "brightness(1.15) drop-shadow(0 0 5px currentColor)" : "none");
-
-      splitGraphemes(fullName).forEach((ch, i) => {
-        const b = document.createElement("b");
-        b.setAttribute("aria-hidden", "true");
-        b.style.setProperty("--i", i);
-        b.textContent = ch === " " ? "\u00a0" : ch;
-        nickSpan.appendChild(b);
-      });
+      window.ChatEffects.renderNickChars(nickSpan, fullName);
       content.appendChild(nickSpan);
 
       if (fx.badge) {
@@ -469,23 +365,28 @@
       }
 
       const msgSpan = document.createElement("span");
-      msgSpan.className = "msg-text" + (hasRainbow ? " fx-rainbow-text" : "") + (hasRainbowSync ? " fx-rainbow-sync-text" : "");
+      msgSpan.className = "msg-text";
       msgSpan.textContent = `: ${message}`;
-      if (!isAnyRainbow) {
-        msgSpan.style.color = fx.textColor;
-        msgSpan.style.textShadow = glow(fx.textColor, fx.textGlow);
-      } else if (fx.textGlow) {
-        msgSpan.style.filter = "brightness(1.15) drop-shadow(0 0 5px currentColor)";
-      }
       content.appendChild(msgSpan);
 
       line.appendChild(content);
+
+      window.ChatEffects.apply(fx.nameEffect || "", {
+        container: line,
+        fxLayer,
+        nickEl: nickSpan,
+        textEl: msgSpan,
+        state: fx,
+        mode: "line",
+        fallbackShadow: "1px 1px 2px rgba(0, 0, 0, 0.9)"
+      });
     }
 
     function addChatMessage(sender, message, opts = {}) {
       const { isSystem = false, isAccountUser = false } = opts;
       const line = document.createElement("div");
       line.className = "chat-line";
+      chatMessages.appendChild(line);
 
       const acc = loadAccount();
       const fx = loadChatFx();
@@ -509,7 +410,6 @@
         line.appendChild(content);
       }
 
-      chatMessages.appendChild(line);
       chatMessages.scrollTop = chatMessages.scrollHeight;
     }
 
@@ -521,7 +421,7 @@
 
       activeAccountEl.textContent = fullName;
       if (acc.can_chat_bg) {
-        const label = EFFECT_LABELS[fx.nameEffect || ""] || fx.nameEffect;
+        const label = window.ChatEffects.getLabel(fx.nameEffect || "");
         activeEffectEl.textContent = fx.badge ? `${label} + Badge` : label;
         fxStatusPill.textContent = "Enabled";
         fxStatusPill.className = "status-pill on";

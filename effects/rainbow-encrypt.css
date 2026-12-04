@@ -1,0 +1,5 @@
+/* [MARKER] Encrypt Decrypt (Rainbow Sync) — cipher flash style for scrambling prefix & nick glyphs */
+.fx-encrypt b.is-cipher {
+  color: #ffffff;
+  text-shadow: 0 0 6px currentColor, 0 0 2px #ffffff;
+}

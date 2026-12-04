@@ -1,0 +1,87 @@
+/* ============================================================================
+   [MARKER] Rainbow Sparkle (Sync) & (Rise) — Simultaneous Hue Shift + Overlay
+   ----------------------------------------------------------------------------
+   - Entire color scheme (nick, message text, glow, and background overlay)
+     shifts together every ~3 seconds across 6 hues (18s total cycle).
+   - Overlay opacity is controlled by `--rb-sync-bg-alpha` below (0.05 = 5%,
+     0.10 = 10%, 0.30 = 30%). Adjust this single value to tune overlay intensity.
+   ============================================================================ */
+:root {
+  --rb-sync-bg-alpha: 0.05; /* [MARKER] Rainbow Sparkle (Sync) background overlay opacity */
+}
+
+.fx-rainbow-sync-bg {
+  animation: fx-rainbow-sync-bg 18s ease-in-out infinite;
+  animation-delay: var(--rb-sync-delay, 0s);
+}
+.fx-rainbow-sync {
+  font: 600 15px/1.35 Arial, sans-serif;
+  animation: fx-rainbow-sync-text 18s ease-in-out infinite;
+  animation-delay: var(--rb-sync-delay, 0s);
+}
+.fx-rainbow-sync b {
+  font-weight: inherit;
+  display: inline;
+}
+.fx-rainbow-sync-text {
+  animation: fx-rainbow-sync-text 18s ease-in-out infinite;
+  animation-delay: var(--rb-sync-delay, 0s);
+}
+
+@keyframes fx-rainbow-sync-text {
+  0%, 11%, 100%   { color: #e03684; text-shadow: 0 0 3px rgba(224, 54, 132, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  16.66%, 27.66%  { color: #a65cf0; text-shadow: 0 0 3px rgba(166, 92, 240, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  33.33%, 44.33%  { color: #4c7cf0; text-shadow: 0 0 3px rgba(76, 124, 240, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  50%, 61%        { color: #1cc8e0; text-shadow: 0 0 3px rgba(28, 200, 224, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  66.66%, 77.66%  { color: #2ecc5a; text-shadow: 0 0 3px rgba(46, 204, 90, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+  83.33%, 94.33%  { color: #e6731c; text-shadow: 0 0 3px rgba(230, 115, 28, 0.28), 1px 1px 2px rgba(0, 0, 0, 0.9); }
+}
+
+/* [MARKER] Synced background overlay keyframes (uses --rb-sync-bg-alpha) */
+@keyframes fx-rainbow-sync-bg {
+  0%, 11%, 100%   { background-color: rgba(255, 42, 133, var(--rb-sync-bg-alpha)); }
+  16.66%, 27.66%  { background-color: rgba(185, 103, 255, var(--rb-sync-bg-alpha)); }
+  33.33%, 44.33%  { background-color: rgba(77, 136, 255, var(--rb-sync-bg-alpha)); }
+  50%, 61%        { background-color: rgba(0, 229, 255, var(--rb-sync-bg-alpha)); }
+  66.66%, 77.66%  { background-color: rgba(44, 232, 88, var(--rb-sync-bg-alpha)); }
+  83.33%, 94.33%  { background-color: rgba(255, 149, 0, var(--rb-sync-bg-alpha)); }
+}
+
+/* Synced 3s twinkling sparkles */
+.chat-fx-sparkle.sync-twinkle {
+  animation: chatSparkleSync 3s ease-in-out var(--delay) infinite;
+}
+@keyframes chatSparkleSync {
+  0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+  15%      { transform: scale(1.25) rotate(25deg); opacity: 1; }
+  30%      { transform: scale(0.4) rotate(45deg); opacity: 0.35; }
+  50%      { transform: scale(1.1) rotate(75deg); opacity: 0.95; }
+  70%      { transform: scale(0.25) rotate(110deg); opacity: 0.2; }
+  85%      { transform: scale(0.9) rotate(140deg); opacity: 0.75; }
+}
+
+/* [MARKER] Rainbow Sparkle (Rise) — sparkles rise bottom-to-top while flickering */
+.chat-fx-sparkle.rise-flicker {
+  top: auto;
+  bottom: -4px;
+  animation: chatSparkleRise var(--d) linear var(--delay) infinite;
+}
+@keyframes chatSparkleRise {
+  0%   { transform: translate(0, 0) scale(0.3); opacity: 0; }
+  12%  { transform: translate(calc(var(--drift) * 0.2), -6px) scale(1.15); opacity: 1; }
+  24%  { transform: translate(calc(var(--drift) * 0.35), -12px) scale(0.5); opacity: 0.2; }
+  38%  { transform: translate(calc(var(--drift) * 0.5), -18px) scale(1.1); opacity: 0.95; }
+  52%  { transform: translate(calc(var(--drift) * 0.65), -24px) scale(0.45); opacity: 0.15; }
+  66%  { transform: translate(calc(var(--drift) * 0.8), -30px) scale(1.05); opacity: 0.9; }
+  82%  { transform: translate(calc(var(--drift) * 0.9), -37px) scale(0.5); opacity: 0.25; }
+  92%  { transform: translate(var(--drift), -42px) scale(0.9); opacity: 0.7; }
+  100% { transform: translate(var(--drift), -48px) scale(0.2); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-rainbow-sync-bg,
+  .fx-rainbow-sync,
+  .fx-rainbow-sync-text {
+    animation: none;
+  }
+}

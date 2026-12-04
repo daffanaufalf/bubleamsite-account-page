@@ -1,0 +1,44 @@
+/* Base shared styles for all Bubble.am chat text effects */
+
+/* Colour tokens — override to re-skin effects:
+   --ink    main text colour (defaults to currentColor)
+   --ink-2  primary accent   --ink-3  secondary accent */
+:root {
+  --ink: currentColor;
+  --ink-2: #FF4FD8;
+  --ink-3: #4FF8FF;
+}
+
+.nick {
+  position: relative;
+  display: inline-block;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #ff1aa8;
+}
+.nick b {
+  font-weight: inherit;
+  display: inline;
+}
+
+.chat-badge {
+  height: 1.15em;
+  width: auto;
+  vertical-align: -0.2em;
+  margin: 0 3px;
+}
+.chat-badge[hidden] { display: none; }
+
+/* Overlay layer inside chat box / chat line for particles & sparkles */
+.chat-fx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.chat-fx-layer.sparkle-top {
+  z-index: 3;
+}

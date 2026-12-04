@@ -1,0 +1,39 @@
+/* 09 Bisect — the word is sliced horizontally; halves drift apart and re-align */
+.fx-sliced {
+  position: relative;
+  font: 600 15px/1.35 Arial, sans-serif;
+  letter-spacing: normal;
+  color: transparent !important;
+}
+.fx-sliced::before,
+.fx-sliced::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.fx-sliced::before {
+  clip-path: inset(0 0 50% 0);
+  animation: fx-sliced-top 3s ease-in-out infinite;
+}
+.fx-sliced::after {
+  clip-path: inset(50% 0 0 0);
+  animation: fx-sliced-bot 3s ease-in-out infinite;
+}
+
+@keyframes fx-sliced-top {
+  0%, 22%, 78%, 100% { transform: translateX(0); }
+  38%, 62% { transform: translateX(8px); color: var(--ink-2); }
+}
+@keyframes fx-sliced-bot {
+  0%, 22%, 78%, 100% { transform: translateX(0); }
+  38%, 62% { transform: translateX(-8px); color: var(--ink-3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-sliced::before,
+  .fx-sliced::after {
+    animation: none;
+  }
+}

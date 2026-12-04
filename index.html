@@ -4,7 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bubble.am – Edit Chat Effect</title>
-  <link rel="stylesheet" href="chat-effects.css">
+  <link rel="stylesheet" href="effects/base.css">
+  <link rel="stylesheet" href="effects/emoji-float.css">
+  <link rel="stylesheet" href="effects/voltage.css">
+  <link rel="stylesheet" href="effects/sliced.css">
+  <link rel="stylesheet" href="effects/glitch.css">
+  <link rel="stylesheet" href="effects/rainbow-sparkle.css">
+  <link rel="stylesheet" href="effects/rainbow-sync.css">
+  <link rel="stylesheet" href="effects/rainbow-encrypt.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -93,6 +100,8 @@
             <option value="glitch">Glitch</option>
             <option value="rainbow-sparkle">Rainbow Sparkle</option>
             <option value="rainbow-sparkle-sync">Rainbow Sparkle (Sync)</option>
+            <option value="rainbow-sparkle-rise">Rainbow Sparkle (Rise)</option>
+            <option value="rainbow-encrypt">Encrypt Decrypt (Rainbow Sync)</option>
           </select>
         </div>
         <div class="badges" role="radiogroup" aria-label="Badge">
@@ -109,6 +118,14 @@
       <button class="btn secondary" id="btnCancel" type="button">Cancel</button>
     </section>
   </main>
+  <script src="effects/registry.js"></script>
+  <script src="effects/emoji-float.js"></script>
+  <script src="effects/voltage.js"></script>
+  <script src="effects/sliced.js"></script>
+  <script src="effects/glitch.js"></script>
+  <script src="effects/rainbow-sparkle.js"></script>
+  <script src="effects/rainbow-sync.js"></script>
+  <script src="effects/rainbow-encrypt.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

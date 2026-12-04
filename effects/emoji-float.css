@@ -1,0 +1,44 @@
+/* Chat-wide emoji effects (Snow, Fire, Snow & Fire) — TikTok Live floating heart style */
+.chat-fx-particle {
+  position: absolute;
+  bottom: -14px;
+  left: var(--x);
+  font-size: var(--s);
+  line-height: 1;
+  user-select: none;
+  opacity: 0;
+  animation: chatTikTokFloat var(--d) ease-out var(--delay) infinite;
+}
+
+@keyframes chatTikTokFloat {
+  0% {
+    transform: translate(0, 0) scale(0.2) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    transform: translate(var(--sway1), -14px) scale(1.18) rotate(var(--r1));
+    opacity: var(--o);
+  }
+  28% {
+    transform: translate(var(--sway2), -30px) scale(0.96) rotate(var(--r2));
+    opacity: var(--o);
+  }
+  52% {
+    transform: translate(var(--sway1), -52px) scale(1) rotate(var(--r1));
+    opacity: var(--o);
+  }
+  78% {
+    transform: translate(var(--sway2), -76px) scale(0.88) rotate(var(--r2));
+    opacity: calc(var(--o) * 0.65);
+  }
+  100% {
+    transform: translate(var(--sway1), -98px) scale(0.6) rotate(0deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-fx-particle {
+    animation: none;
+  }
+}
