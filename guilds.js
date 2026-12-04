@@ -146,7 +146,7 @@
       // Guild name link + trend arrow
       const link = document.createElement("a");
       link.className = "guild-name-link";
-      link.href = `#guild_${guild.id}`;
+      link.href = `./client.html#guild_${guild.id}`;
       link.textContent = guild.name;
 
       if (guild.trend === "up" || guild.trend === "down") {

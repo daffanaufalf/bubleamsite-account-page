@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bubble.am</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@6.6.6/css/flag-icons.min.css">
+  <link rel="stylesheet" href="client.css">
+</head>
+<body>
+  <!-- Game background (dimmed Agar.io / Bubble.am grid canvas) -->
+  <div class="game" aria-hidden="true">
+    <span class="cell" style="--c:#b0063a;--s:300px;left:120px;top:-210px"></span>
+    <span class="cell" style="--c:#0aa64a;--s:150px;left:838px;top:-75px"></span>
+    <span class="cell" style="--c:#0aa64a;--s:120px;left:978px;top:-25px"></span>
+    <span class="cell" style="--c:#e07a00;--s:300px;left:-230px;top:210px"></span>
+    <span class="cell" style="--c:#6aae0a;--s:124px;left:844px;top:195px"></span>
+    <span class="cell spiky" style="--c:#109010;--s:136px;left:317px;top:555px"></span>
+    <span class="cell" style="--c:#0a90b0;--s:60px;left:597px;top:618px"></span>
+    <span class="cell" style="--c:#0a90b0;--s:70px;left:1002px;top:530px"></span>
+    <span class="cell" style="--c:#7a10c0;--s:50px;left:-22px;top:605px"></span>
+    <span class="dot" style="--c:#d63a00;left:-8px;top:93px"></span>
+    <span class="dot" style="--c:#14c0c8;left:289px;top:101px"></span>
+    <span class="dot" style="--c:#60b010;left:198px;top:132px"></span>
+    <span class="dot" style="--c:#d00010;left:645px;top:53px"></span>
+    <span class="dot" style="--c:#0ac080;left:739px;top:48px"></span>
+    <span class="dot" style="--c:#14c0c8;left:890px;top:91px"></span>
+    <span class="dot" style="--c:#0050d0;left:795px;top:130px"></span>
+    <span class="dot" style="--c:#d63a00;left:946px;top:151px"></span>
+    <span class="dot" style="--c:#0050d0;left:36px;top:219px"></span>
+    <span class="dot" style="--c:#c01070;left:222px;top:234px"></span>
+    <span class="dot" style="--c:#10b010;left:94px;top:273px"></span>
+    <span class="dot" style="--c:#c8b000;left:981px;top:322px"></span>
+    <span class="dot" style="--c:#10b010;left:800px;top:375px"></span>
+    <span class="dot" style="--c:#60b010;left:240px;top:403px"></span>
+    <span class="dot" style="--c:#0050d0;left:109px;top:436px"></span>
+    <span class="dot" style="--c:#d63a00;left:308px;top:449px"></span>
+    <span class="dot" style="--c:#9010d0;left:889px;top:437px"></span>
+    <span class="dot" style="--c:#14c0c8;left:644px;top:510px"></span>
+    <span class="dot" style="--c:#d00010;left:801px;top:530px"></span>
+  </div>
+
+  <!-- Main SPA Overlay -->
+  <div id="spa-panel">
+    <div id="spa-content">
+      <div id="spa-loginOverlay" class="spa-route-home">
+        <div id="dialogWrapper">
+          <div id="helloDialog">
+            <!-- Active Route View Injected Here -->
+            <div id="spa-viewRoot"></div>
+
+            <!-- Shared Footer -->
+            <div id="footer">
+              <div id="spaFooterContainer"></div>
+            </div>
+          </div>
+
+          <!-- Logged-in Home Right-Side Friend Panel -->
+          <aside id="friendPanel" hidden aria-label="Invite friends">
+            <div id="friendPanelHeader">Invite friends to <strong id="friendPanelMode">ffa</strong></div>
+            <div id="friendPanelList"></div>
+            <div id="friendPanelFooter">
+              <a href="#friends"><i class="fa fa-users"></i> Friends</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Friend Modal -->
+  <div id="spa-addFriendModal" class="spa-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="addFriendTitle">
+    <div class="spa-modal-card spa-modal-sm">
+      <div class="spa-modal-head">
+        <h4 id="addFriendTitle">Add Friend</h4>
+        <button type="button" class="spa-modal-x" data-close-modal="spa-addFriendModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="spa-addFriendForm">
+        <input type="text" id="spa-addFriendInput" class="form-control" placeholder="Username" maxlength="15" autocomplete="off">
+        <div id="spa-addFriendMsg" class="spa-form-msg"></div>
+        <button type="submit" class="btn btn-primary btn-block">Add</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create New Guild Modal (matches bubleam.site #spa-createGuildModal) -->
+  <div id="spa-createGuildModal" class="spa-modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="createGuildTitle">
+    <div class="spa-modal-card spa-modal-md">
+      <div class="spa-modal-head">
+        <h4 id="createGuildTitle">Create new Guild</h4>
+        <button type="button" class="spa-modal-x" data-close-modal="spa-createGuildModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="create-guild-price">Price: 50 Pt.</div>
+      <form id="spa-createGuildForm">
+        <div class="spa-field">
+          <label for="spa-gTag">Prefix</label>
+          <input type="text" id="spa-gTag" class="form-control" maxlength="4" placeholder="e.g. CMG" autocomplete="off">
+        </div>
+        <div class="spa-field">
+          <label for="spa-gName">Guild name</label>
+          <input type="text" id="spa-gName" class="form-control" maxlength="19" placeholder="Enter guild name" required autocomplete="off">
+        </div>
+        <div class="spa-field">
+          <label for="spa-gType">Type</label>
+          <select id="spa-gType" class="form-control">
+            <option value="public">Public</option>
+            <option value="private">Private</option>
+          </select>
+        </div>
+        <div class="spa-field">
+          <label for="spa-gSkin">Upload skin</label>
+          <input type="file" id="spa-gSkin" class="form-control" accept="image/png">
+          <div class="create-guild-warn">You can upload only Clip art images.</div>
+        </div>
+        <div id="spa-createGuildMsg" class="spa-form-msg"></div>
+        <button type="submit" class="btn btn-primary btn-block">Submit</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="spa-toast" class="spa-toast" role="status" aria-live="polite"></div>
+
+  <!-- Preview Switcher Bar (switch Guest / Premium / VIP & quick-jump routes) -->
+  <div class="demo-bar" aria-label="UI preview switcher">
+    <span class="demo-label">Account:</span>
+    <button type="button" data-demo-user="guest">Guest</button>
+    <button type="button" data-demo-user="monkey">Monkey (Premium)</button>
+    <button type="button" data-demo-user="safiraa">Safiraa (VIP)</button>
+  </div>
+
+  <script src="client.js"></script>
+</body>
+</html>

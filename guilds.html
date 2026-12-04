@@ -47,7 +47,7 @@
         <div id="helloDialog">
           <!-- Breadcrumb -->
           <div class="guilds-breadcrumb">
-            <a href="./index.html">Bubble.am</a> &raquo; Guilds
+            <a href="./client.html#home">Bubble.am</a> &raquo; Guilds
           </div>
 
           <!-- Search Input -->
@@ -60,10 +60,12 @@
             aria-label="Search guilds"
           >
 
-          <!-- Uptime Category Tabs -->
+          <!-- Uptime Category Tabs (footer-style text buttons) -->
           <div class="uptime-tabs" role="tablist" aria-label="Uptime category">
             <button type="button" class="uptime-tab" role="tab" aria-selected="false" data-period="week">This Week</button>
+            <span class="uptime-sep" aria-hidden="true">|</span>
             <button type="button" class="uptime-tab" role="tab" aria-selected="false" data-period="month">This Month</button>
+            <span class="uptime-sep" aria-hidden="true">|</span>
             <button type="button" class="uptime-tab is-active" role="tab" aria-selected="true" data-period="global">Global</button>
           </div>
 
@@ -87,13 +89,13 @@
           <div id="footer">
             <div id="spaFooterContainer">
               <span class="text-muted">
-                <a href="./index.html">Home</a> |
-                <a href="./account.html">Login</a> |
+                <a href="./client.html#home">Home</a> |
+                <a href="./client.html#login">Login</a> |
                 <span class="community-wrap">
                   <a href="javascript:void(0)" id="communityBtn_spaFooterContainer">Community</a>
                   <div id="communityDropdown_spaFooterContainer">
-                    <a href="#notifications"><i class="fa fa-bell"></i> Notifications</a>
-                    <a href="#highscore"><i class="fa fa-area-chart"></i> Highscore</a>
+                    <a href="./client.html#notifications"><i class="fa fa-bell"></i> Notifications</a>
+                    <a href="./client.html#highscore"><i class="fa fa-area-chart"></i> Highscore</a>
                     <a href="./guilds.html"><i class="fa fa-university"></i> Guilds</a>
                   </div>
                 </span> |

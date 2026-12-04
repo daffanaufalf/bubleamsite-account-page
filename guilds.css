@@ -91,17 +91,18 @@ a:focus {
 }
 
 #spa-loginOverlay.spa-route-guilds #helloDialog {
-  min-height: 620px;
+  min-height: 600px;
 }
 
 #helloDialog {
   position: relative;
   margin: 0;
-  width: 420px;
+  width: 380px;
+  min-height: 600px;
   max-width: 100%;
   background-color: #fff;
   border-radius: 15px;
-  padding: 12px 16px 52px;
+  padding: 10px 15px 48px;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
 }
 
@@ -145,40 +146,45 @@ a:focus {
   margin-bottom: 10px;
 }
 
-/* ---------- Uptime Category Tabs ---------- */
+/* ---------- Uptime Category Tabs (footer-style separated text buttons) ---------- */
 .uptime-tabs {
   display: flex;
-  background: #f1f3f5;
-  border: 1px solid #e2e6ea;
-  border-radius: 6px;
-  padding: 3px;
-  gap: 3px;
-  margin-bottom: 10px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 0 8px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: #777;
+  border-bottom: 1px solid #eee;
+}
+
+.uptime-sep {
+  color: #777;
+  user-select: none;
 }
 
 .uptime-tab {
-  flex: 1;
   border: none;
-  background: transparent;
-  color: #666;
+  background: none;
+  padding: 0;
+  color: #337ab7;
   font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 6px 8px;
-  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 400;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .uptime-tab:hover {
-  color: #333;
-  background: rgba(255, 255, 255, 0.65);
+  color: #23527c;
+  text-decoration: underline;
 }
 
 .uptime-tab.is-active {
-  background: #337ab7;
-  color: #fff;
-  box-shadow: 0 1px 3px rgba(51, 122, 183, 0.35);
+  color: #333;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: default;
 }
 
 /* ---------- Column Header Row ---------- */
