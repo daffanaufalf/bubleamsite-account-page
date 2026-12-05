@@ -44,7 +44,8 @@ body {
   margin: auto;            /* centers without clipping when taller than viewport */
   width: 380px;
   max-width: 100%;
-  height: fit-content;
+  height: 600px;
+  overflow-y: auto;
   background: #fff;
   border-radius: 15px;
   padding: 5px 15px 15px;
@@ -76,10 +77,13 @@ body {
   margin: 20px 0 10px;
 }
 
-/* Preview of the in-game chat — height hugs the chat box */
+/* Preview of the in-game chat — fixed height so toggling badges/effects never shifts layout */
 .preview {
   position: relative;
-  padding: 24px 8px;
+  height: 116px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
   margin-bottom: 14px;
   background-color: #111;
   background-image:
@@ -95,6 +99,7 @@ body {
 
 .chat {
   position: relative;
+  width: 100%;
   padding: 6px;
   overflow: hidden;
   isolation: isolate;
